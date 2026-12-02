@@ -1,21 +1,20 @@
-"use client"
-
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Sparkles, Mail } from 'lucide-react';
 
 const WHATSAPP_NUMBER = '917650965133';
+const EMAIL = 'kapil16072004@gmail.com';
 
-const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isTextArea = false }) => {
+const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isTextArea = false, autoComplete }) => {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center border-t border-black/5 py-10 md:py-16 transition-all duration-700 group">
+    <div className="flex flex-col md:flex-row md:items-start border-t border-black/10 py-7 md:py-12 transition-colors duration-700 group focus-within:border-black/30">
       {/* Label */}
-      <div className="w-full md:w-1/4 mb-4 md:mb-0">
+      <div className="w-full md:w-1/4 mb-3 md:mb-0 md:pt-3">
         <label
           htmlFor={id}
-          className="text-xs font-black uppercase tracking-[0.4em] text-black/20 group-hover:text-black transition-colors duration-500"
+          className="text-[11px] md:text-xs font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-black/50 group-hover:text-black group-focus-within:text-black transition-colors duration-500"
         >
           {label}
         </label>
@@ -33,7 +32,8 @@ const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isT
             onBlur={() => setIsFocused(false)}
             placeholder={placeholder}
             required
-            className="w-full bg-transparent border-none outline-none text-black font-black text-xl md:text-5xl placeholder:text-black/5 min-h-[120px] resize-none leading-tight tracking-tighter"
+            rows={3}
+            className="contact-input w-full bg-transparent border-none outline-none text-black font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl placeholder:text-black/20 min-h-[110px] resize-none leading-tight tracking-tighter"
           />
         ) : (
           <input
@@ -46,12 +46,13 @@ const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isT
             onBlur={() => setIsFocused(false)}
             placeholder={placeholder}
             required
-            className="w-full bg-transparent border-none outline-none text-black font-black text-xl md:text-5xl placeholder:text-black/5 leading-tight tracking-tighter"
+            autoComplete={autoComplete}
+            className="contact-input w-full bg-transparent border-none outline-none text-black font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl placeholder:text-black/20 leading-tight tracking-tighter"
           />
         )}
 
         {/* Dynamic Underline */}
-        <div className={`absolute -bottom-2 left-0 h-[3px] bg-black transition-all duration-700 ease-out ${isFocused ? 'w-full opacity-100' : 'w-0 opacity-0'}`} />
+        <div aria-hidden="true" className={`absolute -bottom-2 left-0 h-[3px] bg-black transition-all duration-700 ease-out ${isFocused ? 'w-full opacity-100' : 'w-0 opacity-0'}`} />
       </div>
     </div>
   );
@@ -67,33 +68,41 @@ export default function ContactForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const text = `*SIGNAL_TRANSMISSION*%0A%0A*Name:* ${form.name}%0A*Email:* ${form.email}%0A*Message:* ${form.message}`;
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
+    // Encode the whole message — raw "&", "#", "?" or "%" in a user's message
+    // used to cut it off or break the WhatsApp link.
+    const text = encodeURIComponent(
+      `*New message from portfolio*\n\n*Name:* ${form.name.trim()}\n*Email:* ${form.email.trim()}\n*Message:* ${form.message.trim()}`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
     setForm({ name: '', email: '', message: '' });
     setTimeout(() => setSubmitted(false), 5000);
   };
 
   return (
-    <section id="contact" className="relative w-full bg-white text-black overflow-hidden">
-      <div className="relative z-10 section-wrap px-8 md:px-24 max-w-7xl mx-auto">
+    <section id="contact" className="relative w-full bg-white text-black overflow-hidden pt-8 md:pt-16">
+      <div className="relative z-10 section-wrap">
 
         {/* Aesthetic Header */}
-        <div className="mb-24 md:mb-40">
+        <div className="mb-10 md:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             className="flex flex-col"
           >
-            <h2 className="text-6xl md:text-[10rem] font-black tracking-tighter leading-[0.8] uppercase flex flex-col md:flex-row md:items-baseline gap-4">
-              Let's Talk <span className="text-black/5 italic font-serif lowercase translate-y-[-0.1em]">.</span>
+            <h2 className="text-[clamp(3.25rem,14vw,10rem)] font-black tracking-tighter leading-[0.85] uppercase">
+              Let's Talk<span className="text-indigo-500">.</span>
             </h2>
-            <p className="mt-8 text-black/40 text-base md:text-lg font-medium tracking-tight">Available for definitive digital collaborations.</p>
+            <p className="mt-5 md:mt-8 text-black/55 text-base md:text-lg font-medium tracking-tight max-w-xl">
+              Available for freelance projects and full-time roles. Send a message on WhatsApp, or email{' '}
+              <a href={`mailto:${EMAIL}`} className="text-black underline decoration-black/25 underline-offset-4 hover:decoration-black break-all">{EMAIL}</a>.
+            </p>
           </motion.div>
         </div>
 
         {/* Minimalist Manifest */}
-        <div className="border-b border-black/5">
+        <div className="border-b border-black/10">
           <AnimatePresence mode="wait">
             {submitted ? (
               <motion.div
@@ -101,11 +110,12 @@ export default function ContactForm() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.05 }}
-                className="flex flex-col items-center justify-center py-32 text-center"
+                role="status"
+                className="flex flex-col items-center justify-center py-20 md:py-32 text-center"
               >
-                <Sparkles size={48} className="text-black mb-8" />
-                <h3 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">Signal Sent.</h3>
-                <p className="text-black/30 mt-4 text-base font-medium uppercase tracking-[0.2em]">Opening direct channel...</p>
+                <Sparkles size={48} className="text-black mb-8" aria-hidden="true" />
+                <h3 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">Message ready.</h3>
+                <p className="text-black/55 mt-4 text-sm md:text-base font-medium uppercase tracking-[0.15em]">Finish sending it in WhatsApp</p>
               </motion.div>
             ) : (
               <motion.form
@@ -118,7 +128,8 @@ export default function ContactForm() {
                   id="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="Kapil Dev"
+                  placeholder="Your name"
+                  autoComplete="name"
                 />
                 <SimpleRow
                   label="Email"
@@ -126,7 +137,8 @@ export default function ContactForm() {
                   type="email"
                   value={form.email}
                   onChange={handleChange}
-                  placeholder="hello@world.com"
+                  placeholder="you@example.com"
+                  autoComplete="email"
                 />
                 <SimpleRow
                   label="Message"
@@ -134,25 +146,25 @@ export default function ContactForm() {
                   value={form.message}
                   onChange={handleChange}
                   isTextArea
-                  placeholder="Tell me about your project_..."
+                  placeholder="Tell me about your project…"
                 />
 
                 {/* Submission Node */}
-                <div className="flex flex-col md:flex-row items-center justify-between py-16 md:py-24 gap-12 border-t border-black/5">
-                  <p className="text-black/20 text-[10px] font-black uppercase tracking-[0.5em] max-w-[200px] leading-relaxed">
-                    By sending this signal, you initiate a direct communication protocol.
+                <div className="flex flex-col-reverse md:flex-row md:items-center justify-between py-10 md:py-20 gap-8 md:gap-12 border-t border-black/10">
+                  <p className="text-black/45 text-[10px] font-black uppercase tracking-[0.3em] max-w-[260px] leading-relaxed">
+                    Opens WhatsApp with your message pre-filled.
                   </p>
 
                   <button
                     type="submit"
-                    className="group flex items-center gap-8 md:gap-12 transition-transform active:scale-95"
+                    className="group flex items-center justify-between md:justify-start gap-6 md:gap-12 transition-transform active:scale-[0.98] w-full md:w-auto"
                   >
-                    <span className="text-2xl sm:text-3xl md:text-7xl font-black uppercase tracking-tighter group-hover:translate-x-4 transition-transform duration-700 text-left">
-                      Send Transmission
+                    <span className="text-[clamp(1.75rem,7vw,4.5rem)] font-black uppercase tracking-tighter leading-[0.95] md:group-hover:translate-x-4 transition-transform duration-700 text-left">
+                      Send Message
                     </span>
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-black text-white flex items-center justify-center transition-all duration-700 group-hover:scale-110 shadow-2xl overflow-hidden active:rotate-12">
-                      <ArrowUpRight size={40} className="stroke-[3]" />
-                    </div>
+                    <span className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 md:w-28 md:h-28 rounded-full bg-black text-white flex items-center justify-center transition-all duration-700 group-hover:scale-110 group-hover:bg-indigo-600 shadow-2xl overflow-hidden">
+                      <ArrowUpRight className="w-8 h-8 md:w-10 md:h-10 stroke-[3]" aria-hidden="true" />
+                    </span>
                   </button>
                 </div>
               </motion.form>
@@ -160,11 +172,10 @@ export default function ContactForm() {
           </AnimatePresence>
         </div>
 
-        {/* Minimal Baseline */}
-        <div className="py-16 text-center">
-          <span className="text-[10px] font-black text-black/10 uppercase tracking-[0.8em]">
-            © {new Date().getFullYear()} Kapil Dev // Minimalist Manifest
-          </span>
+        <div className="py-10 md:py-14 flex justify-center">
+          <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-black/50 hover:text-black transition-colors">
+            <Mail size={14} aria-hidden="true" /> Prefer email?
+          </a>
         </div>
 
       </div>

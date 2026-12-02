@@ -1,14 +1,14 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { fileURLToPath, URL } from 'node:url'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [tailwindcss(), react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   build: {
@@ -17,7 +17,7 @@ export default defineConfig({
     // Enable CSS code splitting
     cssCodeSplit: true,
     // Increase chunk warning limit
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 2200, // Spline runtime/physics are big but load async
     rollupOptions: {
       output: {
         // Smart chunk splitting — heavy libs get their own chunks
@@ -28,8 +28,9 @@ export default defineConfig({
           'vendor-motion': ['framer-motion', 'motion'],
           // GSAP
           'vendor-gsap': ['gsap'],
-          // 3D (heaviest — isolated so it loads separately)
-          'vendor-3d': ['@splinetool/react-spline'],
+          // Spline 3D is NOT listed here on purpose: it's lazy-imported by the
+          // hero, so Rollup gives it its own async chunk. Forcing it into a
+          // manual chunk made index.html preload ~2 MB before first paint.
           // UI libraries
           'vendor-ui': ['lucide-react'],
         },

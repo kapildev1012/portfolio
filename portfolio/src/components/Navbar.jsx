@@ -1,14 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { scrollToId, scrollToTop, lockScroll } from '../lib/scroll';
+
+const RESUME_URL = 'https://drive.google.com/file/d/1RcR8AhLy9C1x4r4t_iYanBT3v9iCfzEx/view';
 
 function handleNavClick(e, id, setMobileOpen) {
     e.preventDefault();
-    if (setMobileOpen) setMobileOpen(false);
-    setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    if (setMobileOpen) {
+        setMobileOpen(false);
+        // wait for the menu's exit animation to release the scroll lock
+        setTimeout(() => scrollToId(id), 350);
+    } else {
+        scrollToId(id);
+    }
 }
 
 const NAV_LINKS = [
@@ -18,24 +23,69 @@ const NAV_LINKS = [
     { label: 'Contact',  id: 'contact',  tag: "Let's talk" },
 ];
 
+// Sections that map to a nav item (education sits between skills & projects)
+const SPY_MAP = { about: 'about', skills: 'skills', education: 'skills', projects: 'projects', contact: 'contact' };
+
+function useActiveSection() {
+    const [active, setActive] = useState(null);
+    useEffect(() => {
+        let observer;
+        let retry;
+        const visible = new Map();
+        const setup = () => {
+            const els = Object.keys(SPY_MAP).map(id => document.getElementById(id)).filter(Boolean);
+            // sections are lazy-loaded; try again until they exist
+            if (els.length < Object.keys(SPY_MAP).length) { retry = setTimeout(setup, 500); }
+            observer?.disconnect();
+            observer = new IntersectionObserver(entries => {
+                entries.forEach(en => visible.set(en.target.id, en.isIntersecting ? en.intersectionRatio : 0));
+                let best = null, bestRatio = 0;
+                visible.forEach((r, id) => { if (r > bestRatio) { best = id; bestRatio = r; } });
+                setActive(best ? SPY_MAP[best] : null);
+            }, { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.01, 0.25, 0.5, 1] });
+            els.forEach(el => observer.observe(el));
+        };
+        setup();
+        return () => { clearTimeout(retry); observer?.disconnect(); };
+    }, []);
+    return active;
+}
+
 export default function Navbar() {
     const [scrolled, setScrolled]     = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [hovered, setHovered]       = useState(null);
+    const active = useActiveSection();
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
+        onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
+    // Lock page scroll + close on Escape while the mobile menu is open
+    useEffect(() => {
+        if (!mobileOpen) return;
+        lockScroll(true);
+        const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+        const onResize = () => { if (window.innerWidth >= 768) setMobileOpen(false); };
+        window.addEventListener('keydown', onKey);
+        window.addEventListener('resize', onResize);
+        return () => {
+            lockScroll(false);
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('resize', onResize);
+        };
+    }, [mobileOpen]);
+
     return (
         <>
             {/* ══════════════════════════════════════════
-                DESKTOP NAV — COMPLETELY UNTOUCHED
+                DESKTOP NAV
             ══════════════════════════════════════════ */}
-            <header className="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden md:block">
-                <nav style={{
+            <header className="fixed top-5 lg:top-6 left-1/2 -translate-x-1/2 z-50 hidden md:block">
+                <nav aria-label="Primary" style={{
                     display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 8px',
                     borderRadius: '100px',
                     border: scrolled ? '1px solid rgba(255,255,255,0.15)' : '1px solid rgba(255,255,255,0.2)',
@@ -48,17 +98,14 @@ export default function Navbar() {
                 }}>
                     {NAV_LINKS.map(link => (
                         <a key={link.id} href={`#${link.id}`} onClick={e => handleNavClick(e, link.id)}
-                            style={{ padding: '8px 20px', borderRadius: '100px', fontSize: '14px', fontWeight: '500', color: 'rgba(255,255,255,0.78)', textDecoration: 'none', transition: 'all 0.2s ease', whiteSpace: 'nowrap', letterSpacing: '0.01em' }}
-                            onMouseEnter={e => { e.currentTarget.style.color='#fff'; e.currentTarget.style.background='rgba(255,255,255,0.1)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.color='rgba(255,255,255,0.78)'; e.currentTarget.style.background='transparent'; }}>
+                            aria-current={active === link.id ? 'true' : undefined}
+                            className={`relative px-4 lg:px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap tracking-[0.01em] transition-colors duration-200 hover:text-white hover:bg-white/10 ${active === link.id ? 'text-white bg-white/10' : 'text-white/75'}`}>
                             {link.label}
                         </a>
                     ))}
-                    <div style={{ width:'1px', height:'20px', background:'rgba(255,255,255,0.2)', margin:'0 4px', flexShrink:0 }} />
-                    <a href="https://drive.google.com/file/d/1RcR8AhLy9C1x4r4t_iYanBT3v9iCfzEx/view" target="_blank" rel="noopener noreferrer"
-                        style={{ padding:'8px 22px', borderRadius:'100px', fontSize:'14px', fontWeight:'600', color:'#fff', textDecoration:'none', background:'linear-gradient(135deg,#6366f1,#8b5cf6)', boxShadow:'0 2px 12px rgba(99,102,241,0.45)', transition:'all 0.2s ease', whiteSpace:'nowrap' }}
-                        onMouseEnter={e => { e.currentTarget.style.boxShadow='0 4px 20px rgba(99,102,241,0.65)'; e.currentTarget.style.transform='translateY(-1px)'; }}
-                        onMouseLeave={e => { e.currentTarget.style.boxShadow='0 2px 12px rgba(99,102,241,0.45)'; e.currentTarget.style.transform='translateY(0)'; }}>
+                    <div aria-hidden="true" style={{ width:'1px', height:'20px', background:'rgba(255,255,255,0.2)', margin:'0 4px', flexShrink:0 }} />
+                    <a href={RESUME_URL} target="_blank" rel="noopener noreferrer"
+                        className="px-5 py-2 rounded-full text-sm font-semibold text-white whitespace-nowrap bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_2px_12px_rgba(99,102,241,0.45)] hover:shadow-[0_4px_20px_rgba(99,102,241,0.65)] hover:-translate-y-px transition-all duration-200">
                         Resume ↗
                     </a>
                 </nav>
@@ -76,8 +123,8 @@ export default function Navbar() {
                     boxShadow: scrolled ? '0 8px 32px rgba(0,0,0,0.5)' : '0 4px 20px rgba(0,0,0,0.12)',
                     transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
                 }}>
-                    <span className="text-white text-[11px] font-black tracking-[0.28em] uppercase select-none">Kapil Dev</span>
-                    <motion.button whileTap={{ scale: 0.88 }} onClick={() => setMobileOpen(true)} aria-label="Open menu"
+                    <button type="button" onClick={scrollToTop} className="text-white text-[11px] font-black tracking-[0.28em] uppercase select-none">Kapil Dev</button>
+                    <motion.button whileTap={{ scale: 0.88 }} onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="mobile-menu"
                         className="w-10 h-10 rounded-full flex items-center justify-center"
                         style={{ background: 'rgba(255,255,255,0.09)', border: '1px solid rgba(255,255,255,0.14)', cursor: 'pointer' }}>
                         <Menu size={17} color="#fff" strokeWidth={2.5} />
@@ -96,8 +143,12 @@ export default function Navbar() {
                         animate={{ clipPath: 'inset(0 0 0% 0)' }}
                         exit={{ clipPath: 'inset(0 0 100% 0)' }}
                         transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-                        className="fixed inset-0 z-[999] md:hidden flex flex-col"
-                        style={{ background: '#080808' }}
+                        id="mobile-menu"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Site menu"
+                        className="fixed inset-0 z-[999] md:hidden flex flex-col overflow-y-auto overscroll-contain"
+                        style={{ background: '#080808', height: '100dvh' }}
                     >
                         {/* ── Rich background layers ── */}
                         {/* Grain */}
@@ -129,7 +180,7 @@ export default function Navbar() {
                                 <span style={{ color: '#fff', fontWeight: 900, fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', lineHeight: 1 }}>
                                     Kapil Dev
                                 </span>
-                                <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: '9.5px', letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 500, marginTop: '5px' }}>
+                                <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 500, marginTop: '5px' }}>
                                     Full-Stack Engineer · MERN
                                 </span>
                             </motion.div>
@@ -163,7 +214,7 @@ export default function Navbar() {
                         />
 
                         {/* ── NAV ITEMS ── */}
-                        <nav style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-evenly', padding: '0 28px' }}>
+                        <nav aria-label="Mobile" style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-evenly', padding: '16px 28px', gap: '4px' }}>
                             {NAV_LINKS.map((link, i) => (
                                 <div key={link.id} style={{ overflow: 'hidden' }}>
                                     <motion.a
@@ -191,9 +242,9 @@ export default function Navbar() {
 
                                         {/* Label */}
                                         <span style={{
-                                            fontSize: '1.85rem', fontWeight: 900, textTransform: 'uppercase',
+                                            fontSize: 'clamp(1.6rem, 8vw, 2.4rem)', fontWeight: 900, textTransform: 'uppercase',
                                             letterSpacing: '-0.02em', lineHeight: 1.0, flex: 1,
-                                            color: hovered === link.id ? 'rgba(255,255,255,0.55)' : '#fff',
+                                            color: hovered === link.id ? 'rgba(255,255,255,0.55)' : active === link.id ? '#c4b5fd' : '#fff',
                                             transition: 'color 0.25s ease',
                                         }}>
                                             {link.label}
@@ -228,7 +279,7 @@ export default function Navbar() {
                             {/* RÉSUMÉ */}
                             <div style={{ overflow: 'hidden' }}>
                                 <motion.a
-                                    href="https://drive.google.com/file/d/1RcR8AhLy9C1x4r4t_iYanBT3v9iCfzEx/view"
+                                    href={RESUME_URL}
                                     target="_blank" rel="noopener noreferrer"
                                     initial={{ y: '110%' }}
                                     animate={{ y: 0 }}
@@ -245,7 +296,7 @@ export default function Navbar() {
                                         color: 'rgba(167,139,250,0.4)', lineHeight: 1, minWidth: '16px', flexShrink: 0,
                                     }}>05</span>
                                     <span style={{
-                                        fontSize: '1.85rem', fontWeight: 900, textTransform: 'uppercase',
+                                        fontSize: 'clamp(1.6rem, 8vw, 2.4rem)', fontWeight: 900, textTransform: 'uppercase',
                                         letterSpacing: '-0.02em', lineHeight: 1.0, flex: 1,
                                         background: 'linear-gradient(100deg, #c4b5fd 0%, #818cf8 100%)',
                                         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
@@ -280,17 +331,17 @@ export default function Navbar() {
 
                                 {/* Left — tagline + email */}
                                 <div>
-                                    <p style={{ fontSize: '9px', color: 'rgba(255,255,255,0.2)', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, marginBottom: '6px', lineHeight: 1 }}>
+                                    <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 700, marginBottom: '6px', lineHeight: 1 }}>
                                         Let's collaborate
                                     </p>
                                     <a href="mailto:kapil16072004@gmail.com" style={{ textDecoration: 'none', display: 'block' }}>
                                         <span style={{
                                             fontSize: '12.5px', fontWeight: 600, letterSpacing: '0.01em',
-                                            color: 'rgba(255,255,255,0.5)',
+                                            color: 'rgba(255,255,255,0.7)',
                                             transition: 'color 0.2s',
                                         }}
                                             onMouseEnter={e => e.currentTarget.style.color = '#fff'}
-                                            onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
+                                            onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.7)'}
                                         >
                                             kapil16072004@gmail.com ↗
                                         </span>
@@ -321,17 +372,17 @@ export default function Navbar() {
                                         { label: 'Twitter',  short: 'x',   href: 'https://x.com/kapildev921390' },
                                         { label: 'Email',    short: '✉',   href: 'mailto:kapil16072004@gmail.com' },
                                     ].map(s => (
-                                        <a key={s.short} href={s.href} target="_blank" rel="noopener noreferrer" title={s.label}
+                                        <a key={s.short} href={s.href} {...(s.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })} title={s.label} aria-label={s.label}
                                             style={{
                                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                height: '30px', padding: '0 12px', borderRadius: '6px',
+                                                height: '36px', minWidth: '44px', padding: '0 12px', borderRadius: '8px',
                                                 background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
-                                                color: 'rgba(255,255,255,0.35)', fontSize: '9.5px', fontWeight: 800,
+                                                color: 'rgba(255,255,255,0.55)', fontSize: '10px', fontWeight: 800,
                                                 letterSpacing: '0.08em', textTransform: 'uppercase', textDecoration: 'none',
                                                 transition: 'all 0.15s ease', whiteSpace: 'nowrap',
                                             }}
                                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.09)'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.16)'; }}
-                                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.color = 'rgba(255,255,255,0.35)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
+                                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.color = 'rgba(255,255,255,0.55)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
                                         >
                                             {s.short}
                                         </a>

@@ -1,84 +1,127 @@
-import React from 'react';
-import Spline from '@splinetool/react-spline';
-import { Github, Linkedin, Download } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { Github, Linkedin, Download, ChevronDown } from 'lucide-react';
 import RotatingText from './RotatingText';
 import { ScrambleText } from './ui/ScrambleText';
+import ErrorBoundary from './ErrorBoundary';
+import { hasFinePointer, scrollToId } from '../lib/scroll';
 
+// The Spline runtime is ~2 MB — load it in its own chunk so text/CTA paint first.
+const Spline = lazy(() => import('@splinetool/react-spline'));
+
+const SCENE_URL = 'https://prod.spline.design/9xuF1oRA5poA131s/scene.splinecode';
+const RESUME_URL = 'https://drive.google.com/file/d/1RcR8AhLy9C1x4r4t_iYanBT3v9iCfzEx/view';
 const roles = ['Full-Stack Developer', 'MERN Stack Engineer', 'UI/UX Designer', 'Entrepreneur'];
 
-export default function Hero() {
+// Shown while the 3D scene downloads, and permanently if it fails to load.
+function HeroBackdrop() {
   return (
-    <section className="relative w-full h-screen overflow-hidden">
-      {/* Spline Background */}
-      <div className="absolute inset-0 z-10 w-full h-full">
-        <Spline scene="https://prod.spline.design/9xuF1oRA5poA131s/scene.splinecode" />
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#1e1b4b_0%,#0c1120_60%)]" />
+      <div className="absolute left-1/2 top-[30%] h-[60vmin] w-[60vmin] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[90px]" />
+      <div className="absolute right-[10%] bottom-[15%] h-[35vmin] w-[35vmin] rounded-full bg-fuchsia-500/10 blur-[80px]" />
+    </div>
+  );
+}
 
+export default function Hero({ ready = true }) {
+  const [sceneLoaded, setSceneLoaded] = useState(false);
+  // On phones/tablets the canvas would swallow touch-drag, trapping users in
+  // the hero. Let touches pass through so the page scrolls normally.
+  const interactive = hasFinePointer();
+
+  return (
+    <section
+      id="home"
+      className="relative w-full h-[100svh] min-h-[560px] overflow-hidden bg-[#0c1120]"
+    >
+      <HeroBackdrop />
+
+      {/* Spline 3D scene */}
+      <div
+        className={`hero-spline absolute inset-0 z-10 transition-opacity duration-1000 ${sceneLoaded ? 'opacity-100' : 'opacity-0'}`}
+        style={{ pointerEvents: interactive ? 'auto' : 'none' }}
+        aria-hidden="true"
+      >
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <Spline scene={SCENE_URL} onLoad={() => setSceneLoaded(true)} />
+          </Suspense>
+        </ErrorBoundary>
       </div>
 
-      {/* Gradient overlay - ensures Hero text pop */}
-      <div className="absolute inset-0 z-20 bg-gradient-to-b from-[#0c1120]/40 via-transparent to-[#0c1120]/60 pointer-events-none" />
+      {/* Overlays: top/bottom fade + soft vignette behind the text for legibility */}
+      <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-b from-[#0c1120]/50 via-transparent to-[#0c1120]" />
+      <div className="absolute inset-0 z-20 pointer-events-none bg-[radial-gradient(ellipse_55%_40%_at_50%_50%,rgba(12,17,32,0.55)_0%,transparent_100%)]" />
 
       {/* Content */}
-      <div className="relative z-30 flex items-center justify-center w-full h-full text-center pointer-events-none px-6">
-        <div className="pointer-events-auto">
-
-          {/* Name */}
-          <h1 className="flex flex-col items-center gap-1 text-white" style={{ textShadow: '0 4px 12px rgba(0,0,0,0.5)' }}>
-            <span className="text-xl sm:text-3xl font-light tracking-wide opacity-75">
-              <ScrambleText text="Hi, I'm" duration={0.8} delay={0.2} />
+      <div className="relative z-30 flex items-center justify-center w-full h-full text-center pointer-events-none px-5 sm:px-6">
+        <div className="pointer-events-auto w-full max-w-4xl">
+          <h1 className="flex flex-col items-center gap-1 text-white" style={{ textShadow: '0 4px 24px rgba(0,0,0,0.6)' }}>
+            <span className="text-lg sm:text-2xl md:text-3xl font-light tracking-wide text-white/80">
+              {ready ? <ScrambleText text="Hi, I'm" duration={0.8} delay={0.1} /> : <span className="opacity-0">Hi, I'm</span>}
             </span>
             <span
-              className="text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-bold tracking-tight gradient-text"
-              style={{ WebkitTextFillColor: 'transparent', lineHeight: 1.1 }}
+              className="text-[clamp(3rem,13vw,9rem)] font-bold tracking-tight gradient-text"
+              style={{ WebkitTextFillColor: 'transparent', lineHeight: 1.05 }}
             >
-              <ScrambleText text="Kapil Dev" duration={1.5} delay={0.4} />
+              {ready ? <ScrambleText text="Kapil Dev" duration={1.5} delay={0.3} /> : <span className="opacity-0">Kapil Dev</span>}
             </span>
           </h1>
 
           {/* Rotating role */}
-          <div className="flex justify-center mt-4">
+          <div className="flex justify-center mt-3 sm:mt-4 min-h-[1.75rem] md:min-h-[2rem]">
             <RotatingText
               texts={roles}
-              mainClassName="text-lg md:text-xl text-white/65 font-normal"
-              splitLevelClassName="overflow-hidden"
-              staggerDuration={0.08}
+              mainClassName="text-base sm:text-lg md:text-xl text-white/80 font-medium"
+              splitLevelClassName="overflow-hidden pb-0.5"
+              staggerDuration={0.03}
               staggerFrom="last"
             />
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 mt-8 w-full max-w-[85vw] mx-auto">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 sm:flex sm:flex-row sm:justify-center mt-8 w-full max-w-md sm:max-w-none mx-auto">
             <a
               href="https://github.com/kapildev1012"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-premium btn-primary w-full sm:w-auto justify-center"
+              className="btn-premium btn-primary justify-center"
             >
-              <Github size={18} />
+              <Github size={18} aria-hidden="true" />
               GitHub
             </a>
             <a
               href="https://www.linkedin.com/in/kapil-dev-2a48103a7/"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-premium btn-outline w-full sm:w-auto justify-center"
+              className="btn-premium btn-outline justify-center"
             >
-              <Linkedin size={18} />
+              <Linkedin size={18} aria-hidden="true" />
               LinkedIn
             </a>
             <a
-              href="https://drive.google.com/file/d/1RcR8AhLy9C1x4r4t_iYanBT3v9iCfzEx/view"
+              href={RESUME_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-premium btn-outline w-full sm:w-auto justify-center"
+              className="btn-premium btn-outline justify-center"
             >
-              <Download size={18} />
+              <Download size={18} aria-hidden="true" />
               Resume
             </a>
           </div>
-
         </div>
       </div>
+
+      {/* Scroll cue */}
+      <button
+        type="button"
+        onClick={() => scrollToId('about')}
+        className="hero-scroll-cue absolute left-1/2 -translate-x-1/2 bottom-24 md:bottom-28 z-30 hidden sm:flex flex-col items-center gap-1 text-white/50 hover:text-white transition-colors"
+        aria-label="Scroll to About section"
+      >
+        <span className="text-[10px] font-semibold tracking-[0.3em] uppercase">Scroll</span>
+        <ChevronDown size={18} className="animate-bounce" aria-hidden="true" />
+      </button>
     </section>
   );
 }

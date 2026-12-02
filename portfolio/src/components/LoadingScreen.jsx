@@ -18,7 +18,7 @@ function useScramble(finalText, delay = 0) {
       const letters = finalText.split('');
 
       intervalRef.current = setInterval(() => {
-        setDisplay(prev =>
+        setDisplay(() =>
           letters.map((char, i) => {
             if (char === ' ') return ' ';
             if (i < iteration) return finalText[i];
@@ -68,7 +68,7 @@ export default function LoadingScreen({ loading }) {
   return (
     <AnimatePresence>
       {loading && (
-        <div className="fixed inset-0 z-[10000] pointer-events-none overflow-hidden">
+        <div className="fixed inset-0 z-[10000] pointer-events-none overflow-hidden" aria-hidden="true">
 
           {/* ── 1. SPLIT DOORS (Background) ── */}
           <motion.div
@@ -145,13 +145,13 @@ export default function LoadingScreen({ loading }) {
                 HI I'M
               </motion.span>
 
-              <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-300 via-white to-purple-400 mb-4 whitespace-nowrap">
+              <div className="text-[clamp(2.75rem,13vw,6rem)] leading-none font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-300 via-white to-purple-400 mb-4 whitespace-nowrap">
                 {nameDisplay.map((char, i) => (
                   <span key={i} style={{ animationDelay: `${i * 0.03 + 0.2}s` }} className="inline-block animate-fade-in-up opacity-0">
                     {char === ' ' ? '\u00A0' : char}
                   </span>
                 ))}
-              </h1>
+              </div>
 
               <motion.div
                 className="text-xs sm:text-sm font-medium tracking-[0.3em] uppercase text-white/60"

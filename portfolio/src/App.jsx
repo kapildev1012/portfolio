@@ -1,8 +1,10 @@
-import { useEffect, useState, useRef, useCallback, lazy, Suspense } from 'react';
+import { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import LoadingScreen from './components/LoadingScreen';
+import ErrorBoundary from './components/ErrorBoundary';
+import { setLenis, prefersReducedMotion, hasFinePointer } from './lib/scroll';
 
 // Critical above-the-fold components loaded eagerly
 import Hero from './components/hero';
@@ -20,120 +22,131 @@ const SmoothCursor = lazy(() =>
   import('./components/ui/smooth-cursor').then(m => ({ default: m.SmoothCursor }))
 );
 
-import './App.css'
+import './App.css';
 
-// Minimal loading fallback — invisible, no layout shift
-const SectionFallback = () => (
-  <div style={{ minHeight: '50vh' }} />
+gsap.registerPlugin(ScrollTrigger);
+
+// Minimal loading fallback — keeps layout stable while a chunk downloads
+const SectionFallback = () => <div style={{ minHeight: '50vh' }} aria-hidden="true" />;
+
+// Lazy section wrapped so a single failing chunk can't take down the page
+const Section = ({ children }) => (
+  <ErrorBoundary>
+    <Suspense fallback={<SectionFallback />}>{children}</Suspense>
+  </ErrorBoundary>
 );
 
+const LOADER_MS = prefersReducedMotion() ? 300 : 1400;
+
+function useFinePointer() {
+  const [fine, setFine] = useState(hasFinePointer);
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const onChange = () => setFine(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+  return fine;
+}
+
 function App() {
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const finePointer = useFinePointer();
   const [loading, setLoading] = useState(true);
   const scrollBarRef = useRef(null);
-  const resizeTimerRef = useRef(null);
 
-  // Debounced resize handler
-  const handleResize = useCallback(() => {
-    if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
-    resizeTimerRef.current = setTimeout(() => {
-      setIsMobile(window.innerWidth < 768);
-    }, 150);
+  // Loader + body class used by CSS to hide the native cursor only when
+  // the custom cursor is actually mounted.
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), LOADER_MS);
+    return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
-    window.addEventListener('resize', handleResize, { passive: true });
+    document.documentElement.classList.toggle('has-custom-cursor', finePointer);
+  }, [finePointer]);
 
-    // Faster loading — 1.4s instead of 2.5s
-    const loadTimer = setTimeout(() => setLoading(false), 1400);
-
-    // Scroll progress — direct DOM manipulation instead of React state
-    // This avoids re-rendering the ENTIRE app tree on every scroll frame
+  // Smooth scrolling + scroll progress bar
+  useEffect(() => {
     const progressBar = scrollBarRef.current;
-    let rafId = 0;
-    const handleScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-        if (progressBar) {
-          progressBar.style.width = `${progress}%`;
-        }
-        rafId = 0;
+    const reduced = prefersReducedMotion();
+
+    let lenis = null;
+    let tick = null;
+    if (!reduced) {
+      lenis = new Lenis({
+        duration: 1,
+        lerp: 0.1,
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        // Native touch scrolling feels best on phones; Lenis only smooths wheel.
+        syncTouch: false,
       });
+      setLenis(lenis);
+      lenis.on('scroll', ScrollTrigger.update);
+      // Keep a reference so the exact same function can be removed on cleanup
+      // (the old code removed `lenis.raf`, which was never added → leaked tickers).
+      tick = (time) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
+      if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Lenis — faster, snappier scroll response
-    const lenis = new Lenis({
-      duration: 0.8,        // was 1.2 — snappier
-      lerp: 0.12,           // was 0.05 — MUCH faster interpolation
-      smoothWheel: true,
-      wheelMultiplier: 1.2, // slightly faster wheel
-      touchMultiplier: 1.5, // faster touch scroll
-    });
-
-    lenis.on('scroll', ScrollTrigger.update);
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
-    gsap.ticker.lagSmoothing(0);
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
-      clearTimeout(loadTimer);
-      if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', onScroll);
       if (rafId) cancelAnimationFrame(rafId);
-      lenis.destroy();
+      if (tick) gsap.ticker.remove(tick);
+      if (lenis) lenis.destroy();
+      setLenis(null);
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-      gsap.ticker.remove(lenis.raf);
     };
-  }, [handleResize]);
+  }, []);
 
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
+
       {/* Cinematic Loading Screen */}
       <LoadingScreen loading={loading} />
 
       {/* Scroll Progress Bar — ref-driven, no React re-renders */}
-      <div ref={scrollBarRef} className="scroll-progress" style={{ width: '0%' }} />
+      <div ref={scrollBarRef} className="scroll-progress" aria-hidden="true" />
 
-      {!isMobile && (
-        <Suspense fallback={null}>
-          <SmoothCursor />
-        </Suspense>
+      {finePointer && (
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <SmoothCursor />
+          </Suspense>
+        </ErrorBoundary>
       )}
+
       <Navbar />
-      <main>
-        <Hero />
-        <Suspense fallback={<SectionFallback />}>
-          <About />
-        </Suspense>
-        <Suspense fallback={<SectionFallback />}>
-          <Skills />
-        </Suspense>
-        <Suspense fallback={<SectionFallback />}>
-          <Education />
-        </Suspense>
-        <Suspense fallback={<SectionFallback />}>
-          <Projects />
-        </Suspense>
-        <Suspense fallback={<SectionFallback />}>
-          <ContactForm />
-        </Suspense>
-        <Suspense fallback={<SectionFallback />}>
+      <main id="main">
+        <Hero ready={!loading} />
+        <Section><About /></Section>
+        <Section><Skills /></Section>
+        <Section><Education /></Section>
+        <Section><Projects /></Section>
+        <Section><ContactForm /></Section>
+      </main>
+      <Section><Footer /></Section>
+      <ErrorBoundary>
+        <Suspense fallback={null}>
           <SocialMagnet />
         </Suspense>
-      </main>
-      <Suspense fallback={null}>
-        <Footer />
-      </Suspense>
+      </ErrorBoundary>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Silkscreen:wght@400;700&display=swap');
-
-@import "tailwindcss";
+/* Tailwind is imported once, in App.css (importing it here too shipped the
+   whole framework twice). The Inter font is loaded from index.html. */
 
 /* ========== ROOT VARIABLES ========== */
 :root {
@@ -15,45 +14,75 @@
 }
 
 /* ========== GLOBAL BASE ========== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* NOTE: no `* { margin:0; padding:0 }` reset here. Tailwind's preflight already
+   does that inside @layer base; an unlayered copy beat every Tailwind
+   p-*, m-*, px-*, mx-auto… utility on the site. */
 
 html {
   /* scroll-behavior removed — Lenis handles smooth scrolling; having both causes jank */
   scroll-padding-top: 100px;
-  overflow-x: hidden;
-  max-width: 100vw;
+  /* "clip" (not "hidden") stops sideways scrolling without breaking
+     position: sticky or creating a second scroll container */
+  overflow-x: clip;
+  background: #0c1120;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeSpeed;
-  overflow-x: hidden;
-  max-width: 100vw;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  /* dark so iOS overscroll / slow chunk loads never flash white */
+  background: #0c1120 !important;
+  color: #fff;
 }
 
 #root {
-  overflow-x: hidden;
-  max-width: 100vw;
+  overflow-x: clip;
   width: 100%;
 }
 
+/* Lenis recommended styles */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Keyboard focus that is visible on both dark and light sections */
+:focus-visible {
+  outline: 2px solid #818cf8 !important;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.contact-input:focus-visible { outline: none !important; }
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -60px;
+  z-index: 10002;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  font-size: 14px;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 16px; }
+
 /* ========== HIDE SPLINE WATERMARK ========== */
+/* Scoped to the hero so these broad selectors can't hide anything else */
 #spline-watermark,
-.spline-watermark,
-[class*="watermark"],
-[class*="logo--"],
-[class*="spline-watermark"],
-spline-viewer > div:last-child,
-spline-viewer > a,
-canvas + div,
-canvas ~ div[style*="bottom"],
-canvas ~ div[style*="top"] {
+.hero-spline .spline-watermark,
+.hero-spline [class*="watermark"],
+.hero-spline [class*="logo--"],
+.hero-spline canvas + div,
+.hero-spline canvas ~ div[style*="bottom"],
+.hero-spline canvas ~ div[style*="top"] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -64,27 +93,26 @@ canvas ~ div[style*="top"] {
 
 /* ========== LAYOUT SYSTEM ========== */
 /* One class to rule all sections */
+/* Horizontal gutter + max width only — each section owns its vertical rhythm
+   (the old version also added 80–140px top/bottom on top of section padding) */
 .section-wrap {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(24px, 6vw, 128px);
-  padding-right: clamp(24px, 6vw, 128px);
-  padding-top: clamp(80px, 10vh, 140px);
-  padding-bottom: clamp(80px, 10vh, 140px);
+  padding-left: clamp(20px, 5vw, 64px);
+  padding-right: clamp(20px, 5vw, 64px);
 }
 
-.font-pixel {
-  font-family: 'Silkscreen', cursive;
-}
-
-/* ========== CUSTOM CURSOR (desktop only) ========== */
-@media (min-width: 768px) {
-  * {
+/* ========== CUSTOM CURSOR (real mouse only — never on touch tablets) ========== */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
     cursor: none !important;
   }
-  input, textarea, select {
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
     cursor: text !important;
   }
 }
@@ -96,8 +124,12 @@ canvas ~ div[style*="top"] {
   left: 0;
   height: 3px;
   background: var(--gradient-hero);
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
   z-index: 9999;
-  will-change: width;
+  will-change: transform;
   transform: translateZ(0); /* GPU layer */
   box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
 }
@@ -317,7 +349,9 @@ canvas ~ div[style*="top"] {
 }
 
 .btn-premium {
-  padding: 14px 32px;
+  padding: 13px 22px;
+  min-height: 48px;
+  white-space: nowrap;
   font-size: 15px;
   font-weight: 600;
   border: none;
@@ -624,6 +658,26 @@ canvas ~ div[style*="top"] {
   opacity: 0.5;
 }
 
+@media (min-width: 640px) {
+  .btn-premium { padding: 14px 32px; }
+}
+
+/* Project cards */
+.project-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .project-media { transform: scale(1.04); }
+.project-cta { opacity: 1; transform: scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .project-cta { opacity: 0; transform: scale(0.8); }
+  .group:hover .project-cta,
+  a:focus-visible .project-cta { opacity: 1; transform: scale(1); }
+}
+
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
   .stat-number {
@@ -645,6 +699,7 @@ section {
 
 /* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
+  .hero-scroll-cue svg { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
