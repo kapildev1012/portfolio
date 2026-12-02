@@ -32,7 +32,7 @@ export default function Footer() {
             <div className="section-wrap w-full">
 
                 {/* Main 4-Column Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-12 lg:gap-8 mb-14 md:mb-20">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1.3fr] gap-10 sm:gap-12 xl:gap-8 mb-14 md:mb-20">
 
                     {/* Column 1: Bio & Photo */}
                     <div className="flex flex-col gap-6">
@@ -67,21 +67,21 @@ export default function Footer() {
                                     key={link.id}
                                     href={`#${link.id}`}
                                     onClick={(e) => scrollToSection(e, link.id)}
-                                    className="text-sm font-medium text-white/65 hover:text-white transition-colors w-fit"
+                                    className="py-1.5 -my-1.5 text-sm font-medium text-white/65 hover:text-white transition-colors w-fit"
                                 >
                                     {link.label}
                                 </a>
                             ))}
-                            <Link to="/skills" className="text-sm font-medium text-white/65 hover:text-white transition-colors w-fit">
+                            <Link to="/skills" className="py-1.5 -my-1.5 text-sm font-medium text-white/65 hover:text-white transition-colors w-fit">
                                 Skills &amp; Stack
                             </Link>
-                            <Link to="/about" className="text-sm font-medium text-white/65 hover:text-white transition-colors w-fit">
+                            <Link to="/about" className="py-1.5 -my-1.5 text-sm font-medium text-white/65 hover:text-white transition-colors w-fit">
                                 About &amp; Journey
                             </Link>
                             <button
                                 type="button"
                                 onClick={scrollToTop}
-                                className="text-sm font-medium text-white/65 hover:text-white transition-colors w-fit flex items-center gap-2"
+                                className="py-1.5 -my-1.5 text-sm font-medium text-white/65 hover:text-white transition-colors w-fit flex items-center gap-2"
                             >
                                 Back to Top <ArrowUp size={14} aria-hidden="true" />
                             </button>
@@ -98,7 +98,7 @@ export default function Footer() {
                                     href={social.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-3 text-sm font-medium text-white/65 hover:text-white transition-colors group"
+                                    className="flex w-fit items-center gap-3 py-1.5 -my-1.5 text-sm font-medium text-white/65 hover:text-white transition-colors group"
                                 >
                                     <social.icon size={18} aria-hidden="true" className="group-hover:scale-110 transition-transform" />
                                     {social.name}
@@ -115,7 +115,7 @@ export default function Footer() {
                                 <Mail size={18} aria-hidden="true" className="text-white/40 mt-0.5 shrink-0" />
                                 <div className="flex flex-col">
                                     <span className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Email</span>
-                                    <a href="mailto:kapil16072004@gmail.com" className="text-sm font-medium hover:text-indigo-400 transition-colors underline underline-offset-4 decoration-white/20 break-all">
+                                    <a href="mailto:kapil16072004@gmail.com" className="inline-block py-1 text-sm font-medium hover:text-indigo-400 transition-colors underline underline-offset-4 decoration-white/20 [overflow-wrap:anywhere]">
                                         kapil16072004@gmail.com
                                     </a>
                                 </div>

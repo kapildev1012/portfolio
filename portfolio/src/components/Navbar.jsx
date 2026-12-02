@@ -137,7 +137,7 @@ export default function Navbar() {
                     boxShadow: scrolled ? '0 8px 32px rgba(0,0,0,0.5)' : '0 4px 20px rgba(0,0,0,0.12)',
                     transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
                 }}>
-                    <button type="button" onClick={scrollToTop} className="text-white text-[11px] font-black tracking-[0.28em] uppercase select-none">Kapil Dev</button>
+                    <button type="button" onClick={scrollToTop} className="py-2.5 text-white text-[11px] font-black tracking-[0.28em] uppercase select-none">Kapil Dev</button>
                     <motion.button whileTap={{ scale: 0.88 }} onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="mobile-menu"
                         className="w-10 h-10 rounded-full flex items-center justify-center"
                         style={{ background: 'rgba(255,255,255,0.09)', border: '1px solid rgba(255,255,255,0.14)', cursor: 'pointer' }}>

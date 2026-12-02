@@ -676,13 +676,6 @@ html.lenis, html.lenis body { height: auto; }
   a:focus-visible .project-cta { opacity: 1; transform: scale(1); }
 }
 
-/* ========== PERFORMANCE ========== */
-/* Off-screen sections skip layout/paint until they're near the viewport */
-#skills, #education, #projects, #contact {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
-}
-
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
   .stat-number {

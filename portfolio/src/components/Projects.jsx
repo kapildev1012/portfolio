@@ -191,7 +191,7 @@ const ProjectCard = memo(({ project, index }) => {
         {caseStudySlugFor(project.title) && (
           <Link
             to={`/work/${caseStudySlugFor(project.title)}`}
-            className="group/cs mt-3 inline-flex w-fit items-center gap-2 text-sm font-bold text-black border-b-2 border-black/15 pb-0.5 hover:border-black transition-colors"
+            className="group/cs mt-2 inline-flex w-fit items-center gap-2 py-1.5 text-sm font-bold text-black underline decoration-2 decoration-black/15 underline-offset-[6px] hover:decoration-black transition-colors"
           >
             Read case study
             <ArrowUpRight size={15} strokeWidth={2.5} className="transition-transform group-hover/cs:translate-x-0.5 group-hover/cs:-translate-y-0.5" aria-hidden="true" />

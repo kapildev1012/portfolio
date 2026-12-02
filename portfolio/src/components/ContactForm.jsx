@@ -173,7 +173,7 @@ export default function ContactForm() {
         </div>
 
         <div className="py-10 md:py-14 flex justify-center">
-          <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-black/50 hover:text-black transition-colors">
+          <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 py-3 px-2 text-xs font-bold uppercase tracking-[0.25em] text-black/50 hover:text-black transition-colors">
             <Mail size={14} aria-hidden="true" /> Prefer email?
           </a>
         </div>
