@@ -1,18 +1,19 @@
-"use client"
-
-import React, { useEffect, useState, memo } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import { motion } from 'framer-motion';
 import { ScrambleText } from './ui/ScrambleText';
 import { Highlighter } from "@/components/ui/highlighter";
 import { ArrowUpRight, Github, Code2, Plus } from 'lucide-react';
+import { scrollToId } from '../lib/scroll';
+import { Link } from 'react-router-dom';
+import { caseStudySlugFor } from '../data/caseStudies';
 
-import project1 from '../assets/projects/project1.png';
-import project2 from '../assets/projects/project2.png';
-import project3 from '../assets/projects/Project3.png';
-import project4 from '../assets/projects/Project4.png';
-import project5 from '../assets/projects/project5.png';
-import project7 from '../assets/projects/project7.png';
-import hotspotImg from '../assets/projects/hotspot.png';
+import project1 from '../assets/projects/project1.webp';
+import project2 from '../assets/projects/project2.webp';
+import project3 from '../assets/projects/Project3.webp';
+import project4 from '../assets/projects/Project4.webp';
+import project5 from '../assets/projects/project5.webp';
+import project7 from '../assets/projects/project7.webp';
+import hotspotImg from '../assets/projects/hotspot.webp';
 
 const GITHUB_USERNAME = 'kapildev1012';
 
@@ -68,62 +69,93 @@ function repoToProject(repo, fallbackIdx) {
   };
 }
 
+// Plays only while visible and falls back to the poster image if the
+// browser can't decode the file (e.g. .mov in Firefox).
+function ProjectVideo({ src, poster, title }) {
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) el.play?.().catch(() => {});
+      else el.pause?.();
+    }, { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [failed]);
+
+  if (failed || !src) {
+    return <img src={poster} alt={`${title} preview`} loading="lazy" decoding="async" className="project-media" />;
+  }
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      onError={() => setFailed(true)}
+      aria-label={`${title} preview video`}
+      className="project-media"
+    />
+  );
+}
+
 const ProjectCard = memo(({ project, index }) => {
   const formattedIndex = String(index + 1).padStart(2, '0');
 
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: index * 0.1 }}
-      className="group flex flex-col h-full bg-white transition-all duration-500"
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: (index % 3) * 0.1 }}
+      className="group flex flex-col h-full bg-white"
     >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-zinc-50 border border-zinc-100 shadow-sm group-hover:shadow-2xl group-hover:shadow-black/5 transition-all duration-700">
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${project.title}`}
+        className="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-zinc-100 border border-zinc-200/70 shadow-sm group-hover:shadow-2xl group-hover:shadow-black/10 transition-shadow duration-700"
+      >
         {project.videoUrl ? (
-          <video
-            src={project.videoUrl}
-            autoPlay loop muted playsInline
-            className="w-full h-full object-cover opacity-95 group-hover:opacity-100 transition-all duration-1000 group-hover:scale-[1.05]"
-          />
+          <ProjectVideo src={project.videoUrl} poster={project.imageUrl} title={project.title} />
         ) : project.imageUrl ? (
           <img
             src={project.imageUrl}
-            alt={project.title}
+            alt={`${project.title} screenshot`}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-1000 group-hover:scale-[1.05]"
+            className="project-media"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-zinc-50">
-            <Github size={48} className="text-black/5 group-hover:text-black/10 transition-colors duration-500" />
+            <Github size={48} className="text-black/10" aria-hidden="true" />
           </div>
         )}
 
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-all duration-500 flex items-center justify-center">
-          <motion.a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            className="w-16 h-16 rounded-full bg-black text-white opacity-0 group-hover:opacity-100 transition-all duration-500 flex items-center justify-center shadow-xl backdrop-blur-sm pointer-events-auto"
-          >
-            <ArrowUpRight size={24} strokeWidth={2.5} />
-          </motion.a>
-        </div>
-      </div>
+        <span className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500 flex items-end justify-end p-4 md:items-center md:justify-center md:p-0">
+          {/* Always visible on touch screens (no hover), revealed on hover with a mouse */}
+          <span className="project-cta w-12 h-12 md:w-16 md:h-16 rounded-full bg-black text-white flex items-center justify-center shadow-xl transition-all duration-500">
+            <ArrowUpRight size={22} strokeWidth={2.5} aria-hidden="true" />
+          </span>
+        </span>
+      </a>
 
-      <div className="flex flex-col gap-3 mt-8 px-1">
+      <div className="flex flex-col gap-3 mt-6 md:mt-8 px-1">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-1.5 flex-1">
-            <div className="flex items-center gap-3">
-              <span className="text-black/20 text-[10px] font-black uppercase tracking-[0.3em]">{formattedIndex}</span>
+          <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="text-black/35 text-[10px] font-black uppercase tracking-[0.3em]">{formattedIndex}</span>
               <div className="h-[1px] w-8 bg-black/10" />
-              <span className="text-black/20 text-[10px] font-black uppercase tracking-[0.3em]">Project</span>
+              <span className="text-black/35 text-[10px] font-black uppercase tracking-[0.3em]">Project</span>
             </div>
-            <h3 className="text-2xl font-black text-black tracking-tightest group-hover:text-black/70 transition-colors duration-300 leading-tight">
+            <h3 className="text-xl sm:text-2xl font-black text-black tracking-tightest group-hover:text-black/70 transition-colors duration-300 leading-tight break-words">
               {project.title}
             </h3>
           </div>
@@ -132,32 +164,44 @@ const ProjectCard = memo(({ project, index }) => {
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 p-2 rounded-full border border-black/5 hover:border-black/20 hover:bg-black/5 transition-all text-black/20 hover:text-black"
+              aria-label={`${project.title} source code on GitHub`}
+              className="shrink-0 p-2.5 rounded-full border border-black/10 hover:border-black/30 hover:bg-black/5 transition-all text-black/50 hover:text-black"
             >
-              <Github size={18} strokeWidth={1.5} />
+              <Github size={18} strokeWidth={1.75} aria-hidden="true" />
             </a>
           )}
         </div>
 
-        <p className="text-zinc-500 text-sm md:text-base font-medium max-w-full leading-relaxed mt-1 line-clamp-2 min-h-[3rem]">
+        <p className="text-zinc-600 text-sm md:text-base font-medium leading-relaxed line-clamp-3 md:line-clamp-2 md:min-h-[3rem]">
           {project.description}
         </p>
 
-        <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 mt-2" aria-label="Tech stack">
           {project.tags.slice(0, 3).map((tag) => (
-            <span
+            <li
               key={tag}
-              className="text-[10px] font-black text-black/25 uppercase tracking-widest transition-all group-hover:text-black/50 flex items-center gap-2"
+              className="text-[10px] font-black text-black/45 uppercase tracking-widest transition-colors group-hover:text-black/70 flex items-center gap-2"
             >
-              <span className="w-1 h-1 rounded-full bg-current" />
+              <span className="w-1 h-1 rounded-full bg-current" aria-hidden="true" />
               {tag}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
+
+        {caseStudySlugFor(project.title) && (
+          <Link
+            to={`/work/${caseStudySlugFor(project.title)}`}
+            className="group/cs mt-3 inline-flex w-fit items-center gap-2 text-sm font-bold text-black border-b-2 border-black/15 pb-0.5 hover:border-black transition-colors"
+          >
+            Read case study
+            <ArrowUpRight size={15} strokeWidth={2.5} className="transition-transform group-hover/cs:translate-x-0.5 group-hover/cs:-translate-y-0.5" aria-hidden="true" />
+          </Link>
+        )}
       </div>
-    </motion.div>
+    </motion.article>
   );
 });
+ProjectCard.displayName = 'ProjectCard';
 
 // The 3 featured projects shown by default (hardcoded, curated)
 const FEATURED = [
@@ -195,10 +239,12 @@ export default function Projects() {
   const [extraProjects, setExtraProjects] = useState([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchRepos = async () => {
       try {
         const res = await fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`
+          `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`,
+          { signal: controller.signal }
         );
         if (!res.ok) return;
         const data = await res.json();
@@ -214,10 +260,11 @@ export default function Projects() {
 
         setExtraProjects(filtered.map((repo, idx) => repoToProject(repo, idx)));
       } catch (err) {
-        console.error('GitHub API error:', err);
+        if (err.name !== 'AbortError' && import.meta.env.DEV) console.warn('GitHub API error:', err);
       }
     };
     fetchRepos();
+    return () => controller.abort();
   }, []);
 
   const allProjects = [...FEATURED, ...extraProjects];
@@ -226,18 +273,19 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative w-full flex flex-col items-center bg-white overflow-hidden py-24 md:py-48"
+      className="relative w-full flex flex-col items-center bg-white overflow-hidden py-20 md:py-32"
     >
-      <div className="relative z-10 w-full section-wrap px-6 md:px-12 lg:px-24 max-w-[120rem]">
+      <div className="relative z-10 w-full section-wrap">
         {/* Header */}
-        <div className="flex flex-col mb-20 md:mb-32">
+        <div className="flex flex-col mb-12 md:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             className="flex items-center gap-4 mb-6 md:mb-10"
           >
             <div className="w-8 md:w-12 h-[1px] bg-black/10" />
-            <span className="text-black/30 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] md:tracking-[0.5em]">
+            <span className="text-black/45 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] md:tracking-[0.5em]">
               Selected_Works
             </span>
           </motion.div>
@@ -245,20 +293,21 @@ export default function Projects() {
           <motion.h2
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black text-black tracking-tightest leading-[0.9] md:leading-[0.85] uppercase"
+            className="text-[clamp(2.75rem,11vw,8rem)] font-black text-black tracking-tightest leading-[0.9] md:leading-[0.85] uppercase"
           >
             <ScrambleText text="Curated" duration={1} /><br />
-            <Highlighter action="underline" color="#f5f5f5" strokeWidth={12}>
+            <Highlighter action="underline" color="#e4e4ea" strokeWidth={12}>
               <ScrambleText text="Projects" duration={1.5} delay={0.2} />
             </Highlighter>
           </motion.h2>
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-24 md:gap-y-32">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
           {displayedProjects.map((project, index) => (
-            <ProjectCard key={index} project={project} index={index} />
+            <ProjectCard key={project.repoUrl || project.title} project={project} index={index} />
           ))}
         </div>
 
@@ -267,27 +316,32 @@ export default function Projects() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="mt-32 flex flex-col items-center"
+          className="mt-16 md:mt-24 flex flex-col items-center"
         >
           {extraProjects.length > 0 && (
             <button
-              onClick={() => setShowAll(!showAll)}
-              className="group flex flex-col items-center gap-10"
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => {
+                if (showAll) scrollToId('projects');
+                setShowAll(!showAll);
+              }}
+              className="group flex flex-col items-center gap-6 md:gap-8"
             >
-              <div className="w-[1px] h-24 bg-gradient-to-b from-transparent via-black/10 to-transparent" />
-              <span className="text-black/40 group-hover:text-black font-black text-[10px] tracking-[0.5em] uppercase transition-all duration-500">
-                {showAll ? 'Collapse Gallery' : 'Explore full archive'}
+              <div aria-hidden="true" className="w-[1px] h-16 md:h-24 bg-gradient-to-b from-transparent via-black/10 to-transparent" />
+              <span className="text-black/55 group-hover:text-black font-black text-[10px] tracking-[0.35em] md:tracking-[0.5em] uppercase transition-all duration-500">
+                {showAll ? 'Collapse Gallery' : `Explore full archive (${extraProjects.length})`}
               </span>
-              <div className="p-6 rounded-full border border-black/5 group-hover:border-black/20 group-hover:bg-black/5 transition-all duration-700">
-                <Plus size={24} className="text-black/30 group-hover:text-black transition-all transform group-hover:rotate-90 duration-700" />
+              <div className="p-5 md:p-6 rounded-full border border-black/10 group-hover:border-black/20 group-hover:bg-black/5 transition-all duration-700">
+                <Plus size={24} aria-hidden="true" className={`text-black/40 group-hover:text-black transition-all transform duration-700 ${showAll ? 'rotate-45' : 'group-hover:rotate-90'}`} />
               </div>
             </button>
           )}
 
-          <div className="mt-48 flex items-center justify-center gap-6 md:gap-12 text-black/[0.03] select-none w-full overflow-hidden">
-            <Code2 size={24} />
-            <span className="text-[40px] md:text-[100px] lg:text-[150px] font-black uppercase tracking-tightest truncate">Technical_Excellence</span>
-            <Code2 size={24} />
+          <div aria-hidden="true" className="mt-20 md:mt-32 flex items-center justify-center gap-3 md:gap-10 text-black/[0.05] select-none w-full overflow-hidden">
+            <Code2 className="hidden sm:block shrink-0 w-4 h-4 md:w-6 md:h-6" />
+            <span className="text-[clamp(1.1rem,5.2vw,5rem)] font-black uppercase tracking-tightest whitespace-nowrap leading-none">Technical_Excellence</span>
+            <Code2 className="hidden sm:block shrink-0 w-4 h-4 md:w-6 md:h-6" />
           </div>
         </motion.div>
       </div>

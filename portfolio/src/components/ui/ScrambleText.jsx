@@ -19,7 +19,7 @@ export function ScrambleText({ text, duration = 1.2, delay = 0, className = "" }
       const totalIterations = (duration * 1000) / 40; // 40ms frame rate
 
       intervalId = setInterval(() => {
-        setDisplayText((prev) => {
+        setDisplayText(() => {
           return text.split('').map((char, index) => {
             if (char === ' ') return ' ';
             // If we've passed this character's reveal threshold, show the actual character

@@ -6,21 +6,22 @@ import {
   useTransform,
   useMotionValue,
   useVelocity,
-  useAnimationFrame
+  useAnimationFrame,
+  useInView
 } from 'framer-motion';
 
 function useElementWidth(ref) {
   const [width, setWidth] = useState(0);
 
   useLayoutEffect(() => {
-    function updateWidth() {
-      if (ref.current) {
-        setWidth(ref.current.offsetWidth);
-      }
-    }
+    const el = ref.current;
+    if (!el) return;
+    const updateWidth = () => setWidth(el.offsetWidth);
     updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
+    // ResizeObserver also catches font/image loads, not just window resizes
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [ref]);
 
   return width;
@@ -69,8 +70,17 @@ export function VelocityText({
     return `${wrap(-copyWidth, 0, v)}px`;
   });
 
+  const rootRef = useRef(null);
+  // Don't burn CPU animating marquees that are off-screen
+  const inView = useInView(rootRef, { margin: '200px 0px' });
+  const reduced = typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
   const directionFactor = useRef(1);
   useAnimationFrame((t, delta) => {
+    if (!inView || reduced) return;
+    // clamp huge deltas (tab switches) so the strip doesn't jump
+    delta = Math.min(delta, 50);
     let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
     if (velocityFactor.get() < 0) {
@@ -86,16 +96,16 @@ export function VelocityText({
   const spans = [];
   for (let i = 0; i < (numCopies ?? 1); i++) {
     spans.push(
-      <div className={`flex-shrink-0 flex items-center gap-8 ${className}`} key={i} ref={i === 0 ? copyRef : null}>
+      <div className={`flex-shrink-0 flex items-center gap-8 ${className}`} key={i} ref={i === 0 ? copyRef : null} aria-hidden={i === 0 ? undefined : true}>
         {children}
       </div>
     );
   }
 
   return (
-    <div className={`${parallaxClassName} relative overflow-hidden`} style={parallaxStyle}>
+    <div ref={rootRef} className={`${parallaxClassName ?? ''} relative overflow-hidden`} style={parallaxStyle}>
       <motion.div
-        className={`${scrollerClassName} flex whitespace-nowrap`}
+        className={`${scrollerClassName ?? ''} flex whitespace-nowrap will-change-transform`}
         style={{ x, ...scrollerStyle }}
       >
         {spans}

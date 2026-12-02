@@ -1,5 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
+/**
+ * Pulls its child toward the cursor when the cursor is nearby.
+ *
+ * Writes the transform straight to the DOM once per animation frame instead
+ * of calling setState on every mousemove anywhere on the page (the old
+ * version re-rendered React continuously while the mouse moved).
+ */
 const Magnet = ({
   children,
   padding = 100,
@@ -11,45 +18,58 @@ const Magnet = ({
   innerClassName = '',
   ...props
 }) => {
-  const [isActive, setIsActive] = useState(false);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
   const magnetRef = useRef(null);
+  const innerRef = useRef(null);
 
   useEffect(() => {
-    if (disabled) {
-      setPosition({ x: 0, y: 0 });
+    const inner = innerRef.current;
+    if (!inner) return;
+
+    const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+    if (disabled || !finePointer) {
+      inner.style.transform = 'translate3d(0,0,0)';
       return;
     }
 
-    const handleMouseMove = e => {
-      if (!magnetRef.current) return;
+    let raf = 0;
+    let lastEvent = null;
+    let active = false;
 
-      const { left, top, width, height } = magnetRef.current.getBoundingClientRect();
+    const update = () => {
+      raf = 0;
+      const el = magnetRef.current;
+      if (!el || !lastEvent) return;
+      const { left, top, width, height } = el.getBoundingClientRect();
       const centerX = left + width / 2;
       const centerY = top + height / 2;
+      const near =
+        Math.abs(centerX - lastEvent.clientX) < width / 2 + padding &&
+        Math.abs(centerY - lastEvent.clientY) < height / 2 + padding;
 
-      const distX = Math.abs(centerX - e.clientX);
-      const distY = Math.abs(centerY - e.clientY);
-
-      if (distX < width / 2 + padding && distY < height / 2 + padding) {
-        setIsActive(true);
-
-        const offsetX = (e.clientX - centerX) / magnetStrength;
-        const offsetY = (e.clientY - centerY) / magnetStrength;
-        setPosition({ x: offsetX, y: offsetY });
-      } else {
-        setIsActive(false);
-        setPosition({ x: 0, y: 0 });
+      if (near) {
+        if (!active) inner.style.transition = activeTransition;
+        active = true;
+        const x = (lastEvent.clientX - centerX) / magnetStrength;
+        const y = (lastEvent.clientY - centerY) / magnetStrength;
+        inner.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      } else if (active) {
+        active = false;
+        inner.style.transition = inactiveTransition;
+        inner.style.transform = 'translate3d(0,0,0)';
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+    const onMove = (e) => {
+      lastEvent = e;
+      if (!raf) raf = requestAnimationFrame(update);
     };
-  }, [padding, disabled, magnetStrength]);
 
-  const transitionStyle = isActive ? activeTransition : inactiveTransition;
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, [padding, disabled, magnetStrength, activeTransition, inactiveTransition]);
 
   return (
     <div
@@ -59,12 +79,9 @@ const Magnet = ({
       {...props}
     >
       <div
+        ref={innerRef}
         className={innerClassName}
-        style={{
-          transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
-          transition: transitionStyle,
-          willChange: 'transform'
-        }}
+        style={{ transform: 'translate3d(0,0,0)', transition: inactiveTransition }}
       >
         {children}
       </div>

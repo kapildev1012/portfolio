@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { scrollToTop } from "../lib/scroll";
 import { Dock, DockIcon } from "./ui/dock";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/tooltip";
 import { Separator } from "@radix-ui/react-separator";
@@ -24,7 +26,6 @@ const ICONS = {
     ),
     Mail: (props) => (
         <svg fill="currentColor" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <title>mail</title>
             <path d="M64 128Q64 113 73 105 81 96 96 96L416 96Q431 96 440 105 448 113 448 128L448 144 256 272 64 144 64 128ZM256 328L448 200 448 384Q448 416 416 416L96 416Q64 416 64 384L64 200 256 328Z" />
         </svg>
     ),
@@ -34,27 +35,53 @@ const SOCIALS = [
     { name: 'LinkedIn', url: 'https://www.linkedin.com/in/kapil-dev-2a48103a7/', icon: ICONS.LinkedIn },
     { name: 'GitHub', url: 'https://github.com/kapildev1012', icon: ICONS.GitHub },
     { name: 'X', url: 'https://x.com/kapildev921390', icon: ICONS.Twitter },
-    { name: 'Mail', url: 'mailto:kapil16072004@gmail.com', icon: ICONS.Mail }
+    { name: 'Email', url: 'mailto:kapil16072004@gmail.com', icon: ICONS.Mail }
 ];
 
+// Tuck the dock away while reading (scrolling down), bring it back on
+// scroll-up or at the very top/bottom so it never sits on top of content.
+function useDockVisible() {
+    const [visible, setVisible] = useState(true);
+    const lastY = useRef(0);
+    useEffect(() => {
+        let raf = 0;
+        const onScroll = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+                raf = 0;
+                const y = window.scrollY;
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                const delta = y - lastY.current;
+                if (y < 120 || y > max - 80) setVisible(true);
+                else if (delta > 6) setVisible(false);
+                else if (delta < -6) setVisible(true);
+                lastY.current = y;
+            });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+    }, []);
+    return visible;
+}
+
 export default function SocialMagnet() {
+    const visible = useDockVisible();
     const handleHomeClick = (e) => {
         e.preventDefault();
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth",
-        });
+        scrollToTop();
     };
 
     return (
-        <motion.div 
+        <motion.div
             initial={{ y: 100, x: "-50%", opacity: 0 }}
-            animate={{ y: 0, x: "-50%", opacity: 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.5 }}
-            className="fixed bottom-6 md:bottom-10 left-1/2 z-50 transform"
+            animate={visible ? { y: 0, x: "-50%", opacity: 1 } : { y: 120, x: "-50%", opacity: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 26, delay: visible ? 0.15 : 0 }}
+            className="fixed left-1/2 z-50"
+            style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))', pointerEvents: visible ? 'auto' : 'none' }}
+            aria-hidden={visible ? undefined : true}
         >
             <TooltipProvider>
-                <Dock className="bg-white/80 backdrop-blur-md border border-black/5 shadow-2xl rounded-full px-4 py-2 flex items-center gap-1 md:gap-2">
+                <Dock className="bg-white/95 border border-black/5 shadow-2xl rounded-full px-3 md:px-4 py-1.5 md:py-2 flex items-center gap-1 md:gap-2">
                     <DockIcon>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -69,11 +96,11 @@ export default function SocialMagnet() {
                                         "size-10 md:size-12 rounded-full hover:bg-black/5 transition-colors"
                                     )}
                                 >
-                                    <HomeIcon className="size-5 md:size-6" />
+                                    <HomeIcon className="size-5 md:size-6" aria-hidden="true" />
                                 </motion.a>
                             </TooltipTrigger>
                             <TooltipContent>
-                                <p className="text-[10px] font-black uppercase tracking-widest">Home</p>
+                                <p className="text-[10px] font-black uppercase tracking-widest">Back to top</p>
                             </TooltipContent>
                         </Tooltip>
                     </DockIcon>
@@ -84,8 +111,7 @@ export default function SocialMagnet() {
                                 <TooltipTrigger asChild>
                                     <motion.a
                                         href={social.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
+                                        {...(social.url.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                                         whileHover={{ scale: 1.2, rotate: -5, y: -4 }}
                                         whileTap={{ scale: 0.9 }}
                                         initial={{ opacity: 0, y: 20 }}
@@ -97,7 +123,7 @@ export default function SocialMagnet() {
                                             "size-10 md:size-12 rounded-full hover:bg-black/5 transition-colors"
                                         )}
                                     >
-                                        <social.icon className="size-5 md:size-6" />
+                                        <social.icon className="size-5 md:size-6" aria-hidden="true" />
                                     </motion.a>
                                 </TooltipTrigger>
                                 <TooltipContent>

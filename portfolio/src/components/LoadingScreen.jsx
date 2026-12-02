@@ -18,7 +18,7 @@ function useScramble(finalText, delay = 0) {
       const letters = finalText.split('');
 
       intervalRef.current = setInterval(() => {
-        setDisplay(prev =>
+        setDisplay(() =>
           letters.map((char, i) => {
             if (char === ' ') return ' ';
             if (i < iteration) return finalText[i];
@@ -68,7 +68,7 @@ export default function LoadingScreen({ loading }) {
   return (
     <AnimatePresence>
       {loading && (
-        <div className="fixed inset-0 z-[10000] pointer-events-none overflow-hidden">
+        <div className="fixed inset-0 z-[10000] pointer-events-none overflow-hidden" aria-hidden="true">
 
           {/* ── 1. SPLIT DOORS (Background) ── */}
           <motion.div
@@ -131,8 +131,8 @@ export default function LoadingScreen({ loading }) {
             </div>
 
             {/* Glowing Orbs */}
-            <div className="absolute bg-indigo-500/20 w-[40vw] h-[40vw] rounded-full blur-[100px] top-1/4 -left-1/4" />
-            <div className="absolute bg-fuchsia-500/10 w-[50vw] h-[50vw] rounded-full blur-[120px] bottom-1/4 -right-1/4" />
+            <div className="absolute w-[70vw] h-[70vw] rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.2)_0%,transparent_65%)] top-0 -left-1/4" />
+            <div className="absolute w-[80vw] h-[80vw] rounded-full bg-[radial-gradient(circle,rgba(217,70,239,0.1)_0%,transparent_65%)] bottom-0 -right-1/4" />
 
             {/* Text Elements */}
             <div className="flex flex-col items-center z-10 -mt-16">
@@ -145,13 +145,13 @@ export default function LoadingScreen({ loading }) {
                 HI I'M
               </motion.span>
 
-              <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-300 via-white to-purple-400 mb-4 whitespace-nowrap">
+              <div className="text-[clamp(2.75rem,13vw,6rem)] leading-none font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-300 via-white to-purple-400 mb-4 whitespace-nowrap">
                 {nameDisplay.map((char, i) => (
                   <span key={i} style={{ animationDelay: `${i * 0.03 + 0.2}s` }} className="inline-block animate-fade-in-up opacity-0">
                     {char === ' ' ? '\u00A0' : char}
                   </span>
                 ))}
-              </h1>
+              </div>
 
               <motion.div
                 className="text-xs sm:text-sm font-medium tracking-[0.3em] uppercase text-white/60"
@@ -174,7 +174,7 @@ export default function LoadingScreen({ loading }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <div className="px-5 py-2 rounded-full border border-white/10 bg-black/40 backdrop-blur-md flex items-center gap-4">
+              <div className="px-5 py-2 rounded-full border border-white/10 bg-black/60 flex items-center gap-4">
                 <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
                 <span className="text-[10px] font-bold text-white/60 tracking-widest uppercase">Loading Core</span>
                 <span className="text-[10px] font-black text-indigo-400 tracking-widest tabular-nums">{Math.round(progress)}%</span>
