@@ -4,6 +4,8 @@ import { ScrambleText } from './ui/ScrambleText';
 import { Highlighter } from "@/components/ui/highlighter";
 import { ArrowUpRight, Github, Code2, Plus } from 'lucide-react';
 import { scrollToId } from '../lib/scroll';
+import { Link } from 'react-router-dom';
+import { caseStudySlugFor } from '../data/caseStudies';
 
 import project1 from '../assets/projects/project1.webp';
 import project2 from '../assets/projects/project2.webp';
@@ -185,6 +187,16 @@ const ProjectCard = memo(({ project, index }) => {
             </li>
           ))}
         </ul>
+
+        {caseStudySlugFor(project.title) && (
+          <Link
+            to={`/work/${caseStudySlugFor(project.title)}`}
+            className="group/cs mt-3 inline-flex w-fit items-center gap-2 text-sm font-bold text-black border-b-2 border-black/15 pb-0.5 hover:border-black transition-colors"
+          >
+            Read case study
+            <ArrowUpRight size={15} strokeWidth={2.5} className="transition-transform group-hover/cs:translate-x-0.5 group-hover/cs:-translate-y-0.5" aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </motion.article>
   );

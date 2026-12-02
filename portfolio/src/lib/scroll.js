@@ -15,14 +15,34 @@ export function getLenis() {
 
 const NAV_OFFSET = -80;
 
-export function scrollToId(id, { offset = NAV_OFFSET } = {}) {
+export function scrollToId(id, { offset = NAV_OFFSET, immediate = false } = {}) {
   const el = document.getElementById(id);
   if (!el) return;
+  // Sections above the target can still be loading (lazy chunks) or rendering
+  // (content-visibility), which moves the target mid-scroll. After landing,
+  // check where it ended up and correct, a few times if needed.
+  let corrections = 0;
+  const settle = () => {
+    const delta = el.getBoundingClientRect().top + offset;
+    if (Math.abs(delta) > 4 && corrections++ < 6) {
+      // Lenis caches the page height; re-measure so it can reach the target
+      lenisInstance?.resize?.();
+      if (lenisInstance) lenisInstance.scrollTo(el, { offset, duration: 0.35, onComplete: () => setTimeout(settle, 120) });
+      else { window.scrollTo({ top: window.scrollY + delta }); setTimeout(settle, 150); }
+    }
+  };
   if (lenisInstance) {
-    lenisInstance.scrollTo(el, { offset, duration: 1.1 });
+    lenisInstance.resize?.();
+    lenisInstance.scrollTo(el, {
+      offset,
+      ...(immediate ? { immediate: true } : { duration: 1.1 }),
+      onComplete: () => setTimeout(settle, 120),
+    });
+    if (immediate) setTimeout(settle, 150);
   } else {
     const top = el.getBoundingClientRect().top + window.scrollY + offset;
-    window.scrollTo({ top, behavior: 'smooth' });
+    window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' });
+    setTimeout(settle, immediate ? 150 : 900);
   }
 }
 

@@ -154,6 +154,7 @@ export function SmoothCursor({
         zIndex: 10001,
         pointerEvents: "none",
         willChange: "transform",
+        // invert against whatever is underneath so it shows on light and dark sections
         mixBlendMode: "difference",
       }}
       aria-hidden="true"

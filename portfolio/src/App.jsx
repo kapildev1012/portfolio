@@ -1,10 +1,11 @@
 import { useEffect, useState, useRef, lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
-import { setLenis, prefersReducedMotion, hasFinePointer } from './lib/scroll';
+import { setLenis, getLenis, prefersReducedMotion, hasFinePointer, scrollToId } from './lib/scroll';
 
 // Critical above-the-fold components loaded eagerly
 import Hero from './components/hero';
@@ -18,6 +19,11 @@ const Education = lazy(() => import('./components/Education'));
 const SocialMagnet = lazy(() => import('./components/SocialMagnet'));
 const ContactForm = lazy(() => import('./components/ContactForm'));
 const Footer = lazy(() => import('./components/Footer'));
+const MoreToExplore = lazy(() => import('./components/MoreToExplore'));
+// Extra pages (each its own chunk; the home page doesn't download them)
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const SkillsPage = lazy(() => import('./pages/SkillsPage'));
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage'));
 const SmoothCursor = lazy(() =>
   import('./components/ui/smooth-cursor').then(m => ({ default: m.SmoothCursor }))
 );
@@ -48,6 +54,53 @@ function useFinePointer() {
   }, []);
   return fine;
 }
+
+// Scroll to top on page change, or to a section when the URL has a #hash
+// (e.g. clicking "Contact" from the About page goes to /#contact).
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      let tries = 0;
+      // sections are lazy-loaded, so wait until the target exists
+      // Arriving from another page: jump straight there once the home
+      // sections have mounted, then let scrollToId fine-tune the position.
+      const t = setInterval(() => {
+        const ready = ['about', 'skills', 'education', 'projects', id].every((s) => document.getElementById(s));
+        if (ready || ++tries > 50) {
+          clearInterval(t);
+          scrollToId(id, { immediate: true });
+        }
+      }, 100);
+      return () => clearInterval(t);
+    }
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
+function HomePage({ loading }) {
+  return (
+    <>
+      <Navbar />
+      <main id="main">
+        <Hero ready={!loading} />
+        <Section><About /></Section>
+        <Section><Skills /></Section>
+        <Section><Education /></Section>
+        <Section><Projects /></Section>
+        <Section><MoreToExplore /></Section>
+        <Section><ContactForm /></Section>
+      </main>
+      <Section><Footer /></Section>
+    </>
+  );
+}
+
+const PageFallback = () => <div className="min-h-screen bg-white" aria-hidden="true" />;
 
 function App() {
   const finePointer = useFinePointer();
@@ -130,16 +183,18 @@ function App() {
         </ErrorBoundary>
       )}
 
-      <Navbar />
-      <main id="main">
-        <Hero ready={!loading} />
-        <Section><About /></Section>
-        <Section><Skills /></Section>
-        <Section><Education /></Section>
-        <Section><Projects /></Section>
-        <Section><ContactForm /></Section>
-      </main>
-      <Section><Footer /></Section>
+      <ScrollManager />
+      <ErrorBoundary>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage loading={loading} />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/skills" element={<SkillsPage />} />
+            <Route path="/work/:slug" element={<CaseStudyPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
       <ErrorBoundary>
         <Suspense fallback={null}>
           <SocialMagnet />

@@ -1,4 +1,5 @@
 import { Github, Linkedin, Twitter, Mail, MapPin, ArrowUp } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { scrollToId, scrollToTop } from '../lib/scroll';
 
 import kapilPortrait from '../assets/kapil_portrait.webp';
@@ -17,9 +18,13 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Footer() {
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
     const scrollToSection = (e, id) => {
         e.preventDefault();
-        scrollToId(id);
+        // on the About / Skills / case-study pages, go home first
+        if (pathname !== '/') navigate(`/#${id}`);
+        else scrollToId(id);
     };
 
     return (
@@ -67,6 +72,12 @@ export default function Footer() {
                                     {link.label}
                                 </a>
                             ))}
+                            <Link to="/skills" className="text-sm font-medium text-white/65 hover:text-white transition-colors w-fit">
+                                Skills &amp; Stack
+                            </Link>
+                            <Link to="/about" className="text-sm font-medium text-white/65 hover:text-white transition-colors w-fit">
+                                About &amp; Journey
+                            </Link>
                             <button
                                 type="button"
                                 onClick={scrollToTop}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { scrollToId, scrollToTop, lockScroll } from '../lib/scroll';
 
 const RESUME_URL = 'https://drive.google.com/file/d/1RcR8AhLy9C1x4r4t_iYanBT3v9iCfzEx/view';
@@ -21,6 +22,12 @@ const NAV_LINKS = [
     { label: 'Skills',   id: 'skills',   tag: 'What I do' },
     { label: 'Projects', id: 'projects', tag: 'What I built' },
     { label: 'Contact',  id: 'contact',  tag: "Let's talk" },
+];
+
+// Separate pages (added alongside the on-page sections above)
+const PAGE_LINKS = [
+    { to: '/skills', short: 'Stack', label: 'Skills & live GitHub' },
+    { to: '/about',  short: 'Journey', label: 'About & journey' },
 ];
 
 // Sections that map to a nav item (education sits between skills & projects)
@@ -102,6 +109,13 @@ export default function Navbar() {
                             className={`relative px-4 lg:px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap tracking-[0.01em] transition-colors duration-200 hover:text-white hover:bg-white/10 ${active === link.id ? 'text-white bg-white/10' : 'text-white/75'}`}>
                             {link.label}
                         </a>
+                    ))}
+                    {/* Extra pages (wide screens; on tablets they're in "More to explore") */}
+                    {PAGE_LINKS.map(link => (
+                        <Link key={link.to} to={link.to}
+                            className="hidden lg:inline-flex px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap text-white/75 transition-colors duration-200 hover:text-white hover:bg-white/10">
+                            {link.short}
+                        </Link>
                     ))}
                     <div aria-hidden="true" style={{ width:'1px', height:'20px', background:'rgba(255,255,255,0.2)', margin:'0 4px', flexShrink:0 }} />
                     <a href={RESUME_URL} target="_blank" rel="noopener noreferrer"
@@ -312,6 +326,20 @@ export default function Navbar() {
                                     }}>View PDF</span>
                                     <ArrowUpRight size={16} strokeWidth={2.5} color="#a78bfa" style={{ flexShrink: 0, opacity: 0.5 }} />
                                 </motion.a>
+                            </div>
+                            {/* Extra pages */}
+                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '4px' }}>
+                                {PAGE_LINKS.map(link => (
+                                    <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)}
+                                        style={{
+                                            display: 'inline-flex', alignItems: 'center', gap: '6px',
+                                            padding: '10px 14px', borderRadius: '999px',
+                                            border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.04)',
+                                            color: 'rgba(255,255,255,0.85)', fontSize: '13px', fontWeight: 600,
+                                        }}>
+                                        {link.label} <ArrowUpRight size={14} aria-hidden="true" />
+                                    </Link>
+                                ))}
                             </div>
                         </nav>
 
