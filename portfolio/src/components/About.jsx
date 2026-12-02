@@ -50,10 +50,10 @@ export default function About() {
         mouseX.set(clientX - left);
         mouseY.set(clientY - top);
     }, [mouseX, mouseY]);
-    const spotlight = useTransform(
-        [mouseXSpring, mouseYSpring],
-        ([x, y]) => `radial-gradient(800px circle at ${x}px ${y}px, rgba(99, 102, 241, 0.08), transparent 80%)`
-    );
+    // Move a pre-painted glow with transforms (GPU-only) instead of rebuilding
+    // a full-section radial-gradient on every mouse move.
+    const glowX = useTransform(mouseXSpring, v => v - 800);
+    const glowY = useTransform(mouseYSpring, v => v - 800);
 
     return (
         <section
@@ -63,11 +63,16 @@ export default function About() {
             className="relative w-full overflow-hidden bg-[#0c1120] py-20 md:py-32"
         >
             {/* Immersive Spotlight Glow */}
-            <motion.div
-                className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
-                style={{ background: spotlight }}
-                aria-hidden="true"
-            />
+            <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+                <motion.div
+                    className="absolute top-0 left-0 w-[1600px] h-[1600px] rounded-full"
+                    style={{
+                        x: glowX,
+                        y: glowY,
+                        background: 'radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 50%)',
+                    }}
+                />
+            </div>
 
             {/* Background Kinetic Typography */}
             <div className="absolute inset-0 pointer-events-none flex flex-col justify-between py-20 overflow-hidden" aria-hidden="true">
@@ -121,7 +126,7 @@ export default function About() {
                             className="space-y-8 md:space-y-10 p-0 relative group/left w-full min-w-0"
                         >
                             {/* Subtle Inner Glow */}
-                            <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 blur-[80px] -translate-y-1/2 translate-x-1/2 group-hover/left:bg-indigo-500/10 transition-colors duration-700" />
+                            <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(99,102,241,0.08)_0%,transparent_65%)] -translate-y-1/2 translate-x-1/2" />
 
                             <div className="space-y-2">
                                 <h3 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight uppercase">

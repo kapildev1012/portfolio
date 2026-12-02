@@ -81,7 +81,7 @@ export default function SocialMagnet() {
             aria-hidden={visible ? undefined : true}
         >
             <TooltipProvider>
-                <Dock className="bg-white/85 backdrop-blur-md border border-black/5 shadow-2xl rounded-full px-3 md:px-4 py-1.5 md:py-2 flex items-center gap-1 md:gap-2">
+                <Dock className="bg-white/95 border border-black/5 shadow-2xl rounded-full px-3 md:px-4 py-1.5 md:py-2 flex items-center gap-1 md:gap-2">
                     <DockIcon>
                         <Tooltip>
                             <TooltipTrigger asChild>

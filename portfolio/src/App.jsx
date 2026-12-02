@@ -74,8 +74,8 @@ function App() {
     let tick = null;
     if (!reduced) {
       lenis = new Lenis({
-        duration: 1,
-        lerp: 0.1,
+        // higher lerp = less "floaty" delay between wheel input and movement
+        lerp: 0.16,
         smoothWheel: true,
         wheelMultiplier: 1,
         // Native touch scrolling feels best on phones; Lenis only smooths wheel.

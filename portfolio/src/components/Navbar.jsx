@@ -90,7 +90,7 @@ export default function Navbar() {
                     borderRadius: '100px',
                     border: scrolled ? '1px solid rgba(255,255,255,0.15)' : '1px solid rgba(255,255,255,0.2)',
                     background: scrolled ? 'rgba(8,10,22,0.80)' : 'rgba(255,255,255,0.12)',
-                    backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
+                    backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
                     boxShadow: scrolled
                         ? '0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06)'
                         : '0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15)',
@@ -119,7 +119,7 @@ export default function Navbar() {
                     padding: '8px 10px 8px 22px', borderRadius: '100px',
                     border: scrolled ? '1px solid rgba(255,255,255,0.14)' : '1px solid rgba(255,255,255,0.07)',
                     background: scrolled ? 'rgba(6,7,18,0.85)' : 'rgba(255,255,255,0.06)',
-                    backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
+                    backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
                     boxShadow: scrolled ? '0 8px 32px rgba(0,0,0,0.5)' : '0 4px 20px rgba(0,0,0,0.12)',
                     transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
                 }}>

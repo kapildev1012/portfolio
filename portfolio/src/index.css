@@ -141,7 +141,8 @@ html.lenis, html.lenis body { height: auto; }
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(80px);
+  /* soft edge comes from the radial-gradient itself; filter: blur() on a
+     500px layer was re-rasterised every animation frame */
   opacity: 0;
   animation: ls-orb-in 1.2s ease forwards;
 }
@@ -171,7 +172,6 @@ html.lenis, html.lenis body { height: auto; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  filter: blur(120px);
   animation-delay: 0.4s;
 }
 
@@ -298,8 +298,8 @@ html.lenis, html.lenis body { height: auto; }
 
 .glass-card {
   background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   transform: translateZ(0);
@@ -307,8 +307,8 @@ html.lenis, html.lenis body { height: auto; }
 
 .glass-card-light {
   background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 16px;
   transform: translateZ(0);
@@ -535,26 +535,24 @@ html.lenis, html.lenis body { height: auto; }
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform;
 }
 
 .about-orb-left {
   top: 25%;
   left: -5rem;
-  width: 20rem;
-  height: 20rem;
-  background: rgba(99, 102, 241, 0.1);
-  filter: blur(100px);
+  width: 32rem;
+  height: 32rem;
+  /* gradient instead of filter: blur(100px) — same glow, no GPU blur pass */
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.13) 0%, rgba(99, 102, 241, 0.04) 40%, transparent 70%);
   animation: orb-float-left 10s ease-in-out infinite;
 }
 
 .about-orb-right {
   bottom: 25%;
   right: -5rem;
-  width: 24rem;
-  height: 24rem;
-  background: rgba(168, 85, 247, 0.1);
-  filter: blur(120px);
+  width: 38rem;
+  height: 38rem;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(168, 85, 247, 0.04) 40%, transparent 70%);
   animation: orb-float-right 12s ease-in-out infinite;
 }
 
@@ -586,8 +584,8 @@ html.lenis, html.lenis body { height: auto; }
 /* ========== NAVBAR GLASSMORPHISM ========== */
 .navbar-glass {
   background: rgba(5, 8, 17, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -676,6 +674,13 @@ html.lenis, html.lenis body { height: auto; }
   .project-cta { opacity: 0; transform: scale(0.8); }
   .group:hover .project-cta,
   a:focus-visible .project-cta { opacity: 1; transform: scale(1); }
+}
+
+/* ========== PERFORMANCE ========== */
+/* Off-screen sections skip layout/paint until they're near the viewport */
+#skills, #education, #projects, #contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 /* ========== RESPONSIVE ========== */

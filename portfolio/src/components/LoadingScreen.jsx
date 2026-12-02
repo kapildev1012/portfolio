@@ -131,8 +131,8 @@ export default function LoadingScreen({ loading }) {
             </div>
 
             {/* Glowing Orbs */}
-            <div className="absolute bg-indigo-500/20 w-[40vw] h-[40vw] rounded-full blur-[100px] top-1/4 -left-1/4" />
-            <div className="absolute bg-fuchsia-500/10 w-[50vw] h-[50vw] rounded-full blur-[120px] bottom-1/4 -right-1/4" />
+            <div className="absolute w-[70vw] h-[70vw] rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.2)_0%,transparent_65%)] top-0 -left-1/4" />
+            <div className="absolute w-[80vw] h-[80vw] rounded-full bg-[radial-gradient(circle,rgba(217,70,239,0.1)_0%,transparent_65%)] bottom-0 -right-1/4" />
 
             {/* Text Elements */}
             <div className="flex flex-col items-center z-10 -mt-16">
@@ -174,7 +174,7 @@ export default function LoadingScreen({ loading }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <div className="px-5 py-2 rounded-full border border-white/10 bg-black/40 backdrop-blur-md flex items-center gap-4">
+              <div className="px-5 py-2 rounded-full border border-white/10 bg-black/60 flex items-center gap-4">
                 <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
                 <span className="text-[10px] font-bold text-white/60 tracking-widest uppercase">Loading Core</span>
                 <span className="text-[10px] font-black text-indigo-400 tracking-widest tabular-nums">{Math.round(progress)}%</span>

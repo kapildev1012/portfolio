@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Github, Linkedin, Download, ChevronDown } from 'lucide-react';
 import RotatingText from './RotatingText';
 import { ScrambleText } from './ui/ScrambleText';
@@ -17,14 +17,59 @@ function HeroBackdrop() {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#1e1b4b_0%,#0c1120_60%)]" />
-      <div className="absolute left-1/2 top-[30%] h-[60vmin] w-[60vmin] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[90px]" />
-      <div className="absolute right-[10%] bottom-[15%] h-[35vmin] w-[35vmin] rounded-full bg-fuchsia-500/10 blur-[80px]" />
+      <div className="absolute left-1/2 top-[30%] h-[90vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/4 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.22)_0%,transparent_65%)]" />
+      <div className="absolute right-[5%] bottom-[5%] h-[55vmin] w-[55vmin] rounded-full bg-[radial-gradient(circle,rgba(217,70,239,0.12)_0%,transparent_65%)]" />
     </div>
   );
 }
 
 export default function Hero({ ready = true }) {
   const [sceneLoaded, setSceneLoaded] = useState(false);
+  const sectionRef = useRef(null);
+  const appRef = useRef(null);
+
+  // The robot tracks the mouse and redraws every frame — even after you've
+  // scrolled past it. Pause the WebGL renderer whenever the hero is off
+  // screen or the tab is hidden; this is the single biggest source of lag.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    let visible = true;
+    const sync = () => {
+      const app = appRef.current;
+      if (!app) return;
+      const shouldRun = visible && !document.hidden;
+      try {
+        if (shouldRun && app.isStopped) app.play();
+        else if (!shouldRun && !app.isStopped) app.stop();
+      } catch { /* runtime not ready */ }
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, { threshold: 0.02 });
+    io.observe(el);
+    document.addEventListener('visibilitychange', sync);
+    sectionRef.current.__syncSpline = sync;
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+
+  const handleLoad = (app) => {
+    appRef.current = app;
+    // Phones report 2–3× pixel density, which makes the GPU shade up to 9×
+    // the pixels. Cap the canvas resolution; the robot still looks sharp.
+    try {
+      const cap = interactive ? 1.5 : 1.25;
+      const ratio = Math.min(window.devicePixelRatio || 1, cap);
+      app._renderer?.setPixelRatio?.(ratio);
+      app.requestRender?.();
+    } catch { /* internal API changed — keep Spline's default */ }
+    setSceneLoaded(true);
+    sectionRef.current?.__syncSpline?.();
+  };
   // On phones/tablets the canvas would swallow touch-drag, trapping users in
   // the hero. Let touches pass through so the page scrolls normally.
   const interactive = hasFinePointer();
@@ -32,6 +77,7 @@ export default function Hero({ ready = true }) {
   return (
     <section
       id="home"
+      ref={sectionRef}
       className="relative w-full h-[100svh] min-h-[560px] overflow-hidden bg-[#0c1120]"
     >
       <HeroBackdrop />
@@ -44,7 +90,7 @@ export default function Hero({ ready = true }) {
       >
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-            <Spline scene={SCENE_URL} onLoad={() => setSceneLoaded(true)} />
+            <Spline scene={SCENE_URL} onLoad={handleLoad} renderOnDemand />
           </Suspense>
         </ErrorBoundary>
       </div>

@@ -31,7 +31,7 @@ const dockVariants = cva(
   {
     variants: {
       scrolled: {
-        true: "supports-backdrop-blur:bg-white/10 backdrop-blur-md dark:supports-backdrop-blur:bg-black/10",
+        true: "",
         false: "bg-white dark:bg-black",
       },
     },
