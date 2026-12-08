@@ -84,6 +84,8 @@ export default function AskKapil() {
   const [msgs, setMsgs] = useState([]);
   const [draft, setDraft] = useState('');
   const listRef = useRef(null);
+  const toggleRef = useRef(null);
+  const wasOpen = useRef(false);
   // tuck the buttons away while reading (scrolling down), like the dock
   const scrollVisible = useDockVisible();
   const visible = open || scrollVisible;
@@ -97,6 +99,19 @@ export default function AskKapil() {
     const last = mine[mine.length - 1];
     list.scrollTo({ top: last ? last.offsetTop - 12 : 0, behavior: 'smooth' });
   }, [msgs]);
+  // Focus the question box on open (not on touch screens, where it would pop the
+  // keyboard), and hand focus back to the toggle when the panel closes.
+  useEffect(() => {
+    if (open) {
+      if (window.matchMedia('(pointer: fine)').matches) {
+        setTimeout(() => document.getElementById('ask-input')?.focus(), 120);
+      }
+    } else if (wasOpen.current) {
+      toggleRef.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = open;
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
@@ -190,6 +205,7 @@ export default function AskKapil() {
         </svg>
       </a>
       <button
+        ref={toggleRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}

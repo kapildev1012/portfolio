@@ -94,7 +94,7 @@ export default function CaseStudyPage() {
           </section>
         </div>
 
-        <aside>
+        <aside className="md:sticky md:top-28 md:self-start">
           <dl className="md:sticky md:top-28">
             <Meta label="Client">{study.client}</Meta>
             <Meta label="Role">{study.role}</Meta>
