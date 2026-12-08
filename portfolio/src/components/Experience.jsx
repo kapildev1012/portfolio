@@ -98,7 +98,7 @@ function SaveCard({ role }) {
             </span>
           )}
         </div>
-        <p className="mt-2 font-mono text-[11px] text-white/45">{role.meta}</p>
+        <p className="mt-2 font-mono text-[11px] text-white/60">{role.meta}</p>
         <h3 className="mt-4 text-xl md:text-2xl font-black tracking-tight text-white">{role.title}</h3>
         <p className="text-indigo-300 font-semibold">{role.org}</p>
         <p className="mt-4 text-white/75 leading-relaxed">{role.intro}</p>

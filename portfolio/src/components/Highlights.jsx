@@ -23,7 +23,7 @@ function Stat({ value, suffix, text, accent, i }) {
       // hard offset shadow: a flat "sticker" card rather than a soft glow
       className={`rounded-2xl border p-6 md:p-7 transition-transform duration-300 hover:-translate-x-0.5 hover:-translate-y-0.5 ${
         accent
-          ? 'bg-indigo-500 border-indigo-300 text-white shadow-[6px_6px_0_#c4b5fd]'
+          ? 'bg-indigo-600 border-indigo-300 text-white shadow-[6px_6px_0_#c4b5fd]'
           : 'bg-[#111827] border-white/15 text-white shadow-[6px_6px_0_rgba(129,140,248,0.55)]'
       }`}
     >
@@ -31,7 +31,7 @@ function Stat({ value, suffix, text, accent, i }) {
         {shown}
         <span className={accent ? 'text-white/80' : 'text-indigo-300'}>{suffix}</span>
       </p>
-      <p className={`mt-3 text-sm md:text-[15px] leading-relaxed ${accent ? 'text-white/90' : 'text-white/60'}`}>{text}</p>
+      <p className={`mt-3 text-sm md:text-[15px] leading-relaxed ${accent ? 'text-white' : 'text-white/60'}`}>{text}</p>
     </motion.div>
   );
 }

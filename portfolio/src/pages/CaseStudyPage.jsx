@@ -95,10 +95,11 @@ export default function CaseStudyPage() {
         </div>
 
         <aside className="md:sticky md:top-28 md:self-start">
-          <dl className="md:sticky md:top-28">
+          <dl>
             <Meta label="Client">{study.client}</Meta>
             <Meta label="Role">{study.role}</Meta>
             <Meta label="Type">{study.type}</Meta>
+          </dl>
             <div className="pt-5 border-t border-zinc-200 flex flex-col gap-2.5">
               {study.liveUrl && (
                 liveIsInternal ? (
@@ -118,7 +119,6 @@ export default function CaseStudyPage() {
                 </a>
               )}
             </div>
-          </dl>
         </aside>
       </div>
 

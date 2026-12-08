@@ -130,7 +130,8 @@ export default function AskKapil() {
   const asked = new Set(msgs.filter((m) => m.from === 'me').map((m) => m.text));
 
   return (
-    <div
+    <aside
+      aria-label="Quick contact"
       className={`fixed right-4 md:right-6 bottom-[88px] md:bottom-6 z-[60] flex flex-col items-end gap-3 transition-all duration-300 ${
         visible ? 'opacity-100 translate-y-0' : 'pointer-events-none opacity-0 translate-y-6'
       }`}
@@ -217,6 +218,6 @@ export default function AskKapil() {
           <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0c1120] bg-emerald-400" aria-hidden="true" />
         )}
       </button>
-    </div>
+    </aside>
   );
 }

@@ -26,7 +26,8 @@ export default function ScrollRevealText({ text, highlight = [], className = '' 
   const marks = new Set(highlight.map((w) => w.toLowerCase()));
 
   return (
-    <p ref={ref} className={className} aria-label={text}>
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => {
         const start = i / words.length;
         const end = start + 1 / words.length;

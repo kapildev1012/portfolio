@@ -17,6 +17,23 @@ function skillColor(hex, theme) {
   return hex;
 }
 
+// Letter marks are text, so they need 4.5:1 against the tile. Blend the
+// brand colour toward white (dark tiles) or black (light tiles) until it passes.
+function readableTextColor(hex, theme) {
+  const bg = theme === 'dark' ? 0.012 : 1; // ~#161d33 tile vs white
+  const n = parseInt(hex.slice(1), 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const target = theme === 'dark' ? 255 : 0;
+  for (let t = 0; t <= 1; t += 0.1) {
+    const mixed = rgb.map((v) => Math.round(v + (target - v) * t));
+    const out = '#' + mixed.map((v) => v.toString(16).padStart(2, '0')).join('');
+    const L = luminance(out);
+    const ratio = (Math.max(L, bg) + 0.05) / (Math.min(L, bg) + 0.05);
+    if (ratio >= 4.5) return out;
+  }
+  return theme === 'dark' ? '#ffffff' : '#000000';
+}
+
 export default function SkillIcon({ item, theme = 'light', className = 'h-full w-full' }) {
   const color = skillColor(item.hex, theme);
   if (item.path) {
@@ -31,7 +48,7 @@ export default function SkillIcon({ item, theme = 'light', className = 'h-full w
       role="img"
       aria-label={item.name}
       className={`${className} flex items-center justify-center text-[0.8rem] font-bold tracking-tight leading-none`}
-      style={{ color }}
+      style={{ color: readableTextColor(color, theme) }}
     >
       {item.mark}
     </span>

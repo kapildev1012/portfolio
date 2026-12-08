@@ -60,7 +60,7 @@ export default function Footer() {
 
                     {/* Column 2: Navigation */}
                     <div className="flex flex-col gap-6">
-                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-white/40">Navigation</h4>
+                        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white/60">Navigation</h2>
                         <div className="flex flex-col gap-3">
                             {NAV_LINKS.map((link) => (
                                 <a
@@ -90,7 +90,7 @@ export default function Footer() {
 
                     {/* Column 3: Socials */}
                     <div className="flex flex-col gap-6">
-                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-white/40">Social Channels</h4>
+                        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white/60">Social Channels</h2>
                         <div className="flex flex-col gap-4">
                             {SOCIAL_LINKS.map((social) => (
                                 <a
@@ -109,12 +109,12 @@ export default function Footer() {
 
                     {/* Column 4: Contact */}
                     <div className="flex flex-col gap-6">
-                        <h4 className="text-xs font-black uppercase tracking-[0.2em] text-white/40">Contact</h4>
+                        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-white/60">Contact</h2>
                         <div className="flex flex-col gap-5">
                             <div className="flex items-start gap-3">
                                 <Mail size={18} aria-hidden="true" className="text-white/40 mt-0.5 shrink-0" />
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Email</span>
+                                    <span className="text-[10px] font-black text-white/60 uppercase tracking-widest mb-1">Email</span>
                                     <a href="mailto:kapil16072004@gmail.com" className="inline-block py-1 text-sm font-medium hover:text-indigo-400 transition-colors underline underline-offset-4 decoration-white/20 [overflow-wrap:anywhere]">
                                         kapil16072004@gmail.com
                                     </a>
@@ -123,7 +123,7 @@ export default function Footer() {
                             <div className="flex items-start gap-3">
                                 <MapPin size={18} aria-hidden="true" className="text-white/40 mt-0.5 shrink-0" />
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Region</span>
+                                    <span className="text-[10px] font-black text-white/60 uppercase tracking-widest mb-1">Region</span>
                                     <span className="text-sm font-medium text-white/65">Himachal Pradesh, India</span>
                                 </div>
                             </div>
@@ -132,7 +132,7 @@ export default function Footer() {
                 </div>
 
                 {/* Bottom bar */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-8 border-t border-white/[0.08] text-xs text-white/40">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-8 border-t border-white/[0.08] text-xs text-white/60">
                     <p>© {new Date().getFullYear()} Kapil Dev. All rights reserved.</p>
                     <p>Built with React, Framer Motion &amp; Spline.</p>
                 </div>

@@ -138,7 +138,7 @@ export default function AboutPage() {
                 <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
                   {item.period}
                   {item.current && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] tracking-wider text-emerald-600">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] tracking-wider text-emerald-700">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" /> Now
                     </span>
                   )}

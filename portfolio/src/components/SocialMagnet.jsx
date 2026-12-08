@@ -46,7 +46,8 @@ export default function SocialMagnet() {
     };
 
     return (
-        <motion.div
+        <motion.nav
+            aria-label="Social links"
             initial={{ y: 100, x: "-50%", opacity: 0 }}
             animate={visible ? { y: 0, x: "-50%", opacity: 1 } : { y: 120, x: "-50%", opacity: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 26, delay: visible ? 0.15 : 0 }}
@@ -108,6 +109,6 @@ export default function SocialMagnet() {
                     ))}
                 </Dock>
             </TooltipProvider>
-        </motion.div>
+        </motion.nav>
     );
 }

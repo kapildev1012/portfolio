@@ -151,9 +151,9 @@ const ProjectCard = memo(({ project, index }) => {
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 flex-1 min-w-0">
             <div className="flex items-center gap-3" aria-hidden="true">
-              <span className="text-black/35 text-[10px] font-black uppercase tracking-[0.3em]">{formattedIndex}</span>
+              <span className="text-black/60 text-[10px] font-black uppercase tracking-[0.3em]">{formattedIndex}</span>
               <div className="h-[1px] w-8 bg-black/10" />
-              <span className="text-black/35 text-[10px] font-black uppercase tracking-[0.3em]">Project</span>
+              <span className="text-black/60 text-[10px] font-black uppercase tracking-[0.3em]">Project</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black text-black tracking-tightest group-hover:text-black/70 transition-colors duration-300 leading-tight break-words">
               {project.title}
@@ -180,7 +180,7 @@ const ProjectCard = memo(({ project, index }) => {
           {project.tags.slice(0, 3).map((tag) => (
             <li
               key={tag}
-              className="text-[10px] font-black text-black/45 uppercase tracking-widest transition-colors group-hover:text-black/70 flex items-center gap-2"
+              className="text-[10px] font-black text-black/60 uppercase tracking-widest transition-colors group-hover:text-black flex items-center gap-2"
             >
               <span className="w-1 h-1 rounded-full bg-current" aria-hidden="true" />
               {tag}
@@ -355,7 +355,7 @@ export default function Projects() {
             className="flex items-center gap-4 mb-6 md:mb-10"
           >
             <div className="w-8 md:w-12 h-[1px] bg-black/10" />
-            <span className="text-black/45 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] md:tracking-[0.5em]">
+            <span className="text-black/60 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] md:tracking-[0.5em]">
               Selected_Works
             </span>
           </motion.div>

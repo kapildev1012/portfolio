@@ -12,7 +12,7 @@ const TopicRow = ({ value, onChange }) => (
   <fieldset className="flex flex-col md:flex-row md:items-start border-t border-black/10 py-7 md:py-12">
     <legend className="sr-only">What's this about?</legend>
     <div className="w-full md:w-1/4 mb-4 md:mb-0 md:pt-2" aria-hidden="true">
-      <span className="text-[11px] md:text-xs font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-black/50">About</span>
+      <span className="text-[11px] md:text-xs font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-black/60">About</span>
     </div>
     <div className="w-full md:w-3/4 flex flex-wrap gap-2.5">
       {TOPICS.map((t) => {
@@ -44,7 +44,7 @@ const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isT
       <div className="w-full md:w-1/4 mb-3 md:mb-0 md:pt-3">
         <label
           htmlFor={id}
-          className="text-[11px] md:text-xs font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-black/50 group-hover:text-black group-focus-within:text-black transition-colors duration-500"
+          className="text-[11px] md:text-xs font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-black/60 group-hover:text-black group-focus-within:text-black transition-colors duration-500"
         >
           {label}
         </label>
@@ -182,7 +182,7 @@ export default function ContactForm() {
 
                 {/* Submission Node */}
                 <div className="flex flex-col-reverse md:flex-row md:items-center justify-between py-10 md:py-20 gap-8 md:gap-12 border-t border-black/10">
-                  <p className="text-black/45 text-[10px] font-black uppercase tracking-[0.3em] max-w-[260px] leading-relaxed">
+                  <p className="text-black/60 text-[10px] font-black uppercase tracking-[0.3em] max-w-[260px] leading-relaxed">
                     Opens WhatsApp with your message pre-filled.
                   </p>
 
@@ -204,7 +204,7 @@ export default function ContactForm() {
         </div>
 
         <div className="py-10 md:py-14 flex justify-center">
-          <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 py-3 px-2 text-xs font-bold uppercase tracking-[0.25em] text-black/50 hover:text-black transition-colors">
+          <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 py-3 px-2 text-xs font-bold uppercase tracking-[0.25em] text-black/60 hover:text-black transition-colors">
             <Mail size={14} aria-hidden="true" /> Prefer email?
           </a>
         </div>
