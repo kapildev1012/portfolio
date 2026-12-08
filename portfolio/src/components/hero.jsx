@@ -79,7 +79,7 @@ export default function Hero({ ready = true }) {
     <section
       id="home"
       ref={sectionRef}
-      className="relative w-full h-[100svh] min-h-[560px] overflow-hidden bg-[#0c1120]"
+      className="relative w-full h-[100svh] min-h-[400px] [@media(min-height:600px)]:min-h-[560px] overflow-hidden bg-[#0c1120]"
     >
       <HeroBackdrop />
 
@@ -101,14 +101,14 @@ export default function Hero({ ready = true }) {
       <div className="absolute inset-0 z-20 pointer-events-none bg-[radial-gradient(ellipse_55%_40%_at_50%_50%,rgba(12,17,32,0.55)_0%,transparent_100%)]" />
 
       {/* Content */}
-      <div className="relative z-30 flex items-center justify-center w-full h-full text-center pointer-events-none px-5 sm:px-6">
+      <div className="relative z-30 flex items-center justify-center w-full h-full text-center pointer-events-none px-5 sm:px-6 pt-16 md:pt-0 [@media(max-height:560px)]:pt-14">
         <div className="pointer-events-auto w-full max-w-4xl">
           <h1 className="flex flex-col items-center gap-1 text-white" style={{ textShadow: '0 4px 24px rgba(0,0,0,0.6)' }}>
             <span className="text-lg sm:text-2xl md:text-3xl font-light tracking-wide text-white/80">
               {ready ? <ScrambleText text="Hi, I'm" duration={0.8} delay={0.1} /> : <span className="opacity-0">Hi, I'm</span>}
             </span>
             <span
-              className="text-[clamp(3rem,13vw,9rem)] font-bold tracking-tight gradient-text"
+              className="text-[clamp(3rem,min(13vw,21svh),9rem)] font-bold tracking-tight gradient-text"
               style={{ WebkitTextFillColor: 'transparent', lineHeight: 1.05 }}
             >
               {ready ? <ScrambleText text="Kapil Dev" duration={1.5} delay={0.3} /> : <span className="opacity-0">Kapil Dev</span>}
@@ -127,7 +127,7 @@ export default function Hero({ ready = true }) {
           </div>
 
           {/* CTA Buttons */}
-          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 sm:flex sm:flex-row sm:justify-center mt-8 w-full max-w-md sm:max-w-none mx-auto">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 sm:flex sm:flex-row sm:justify-center mt-6 md:mt-8 w-full max-w-md sm:max-w-none mx-auto">
             <a
               href="https://github.com/kapildev1012"
               target="_blank"
@@ -165,7 +165,7 @@ export default function Hero({ ready = true }) {
       <button
         type="button"
         onClick={() => scrollToId('about')}
-        className="hero-scroll-cue absolute left-1/2 -translate-x-1/2 bottom-24 md:bottom-28 z-30 hidden sm:flex flex-col items-center gap-1 text-white/50 hover:text-white transition-colors"
+        className="hero-scroll-cue absolute left-1/2 -translate-x-1/2 bottom-24 md:bottom-28 z-30 hidden sm:flex [@media(max-height:560px)]:hidden flex-col items-center gap-1 text-white/50 hover:text-white transition-colors"
         aria-label="Scroll to About section"
       >
         <span className="text-[10px] font-semibold tracking-[0.3em] uppercase">Scroll</span>

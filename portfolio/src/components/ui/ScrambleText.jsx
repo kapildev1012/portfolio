@@ -10,6 +10,11 @@ export function ScrambleText({ text, duration = 1.2, delay = 0, className = "" }
 
   useEffect(() => {
     if (!isInView) return;
+    // Reduced motion: no flicker, just the word
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayText(text);
+      return;
+    }
 
     let timeoutId;
     let intervalId;
@@ -56,7 +61,9 @@ export function ScrambleText({ text, duration = 1.2, delay = 0, className = "" }
       transition={{ duration: 0.2 }}
       style={{ whiteSpace: "pre-wrap" }}
     >
-      {displayText}
+      {/* screen readers get the real word once, not every random frame */}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{displayText}</span>
     </motion.span>
   );
 }

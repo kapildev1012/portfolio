@@ -50,7 +50,7 @@ export default function SocialMagnet() {
             initial={{ y: 100, x: "-50%", opacity: 0 }}
             animate={visible ? { y: 0, x: "-50%", opacity: 1 } : { y: 120, x: "-50%", opacity: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 26, delay: visible ? 0.15 : 0 }}
-            className="fixed left-1/2 z-50"
+            className="fixed left-1/2 z-50 [@media(max-height:520px)]:hidden"
             style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))', pointerEvents: visible ? 'auto' : 'none' }}
             aria-hidden={visible ? undefined : true}
         >
