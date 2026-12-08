@@ -20,6 +20,10 @@ const SocialMagnet = lazy(() => import('./components/SocialMagnet'));
 const ContactForm = lazy(() => import('./components/ContactForm'));
 const Footer = lazy(() => import('./components/Footer'));
 const MoreToExplore = lazy(() => import('./components/MoreToExplore'));
+const MarqueeBand = lazy(() => import('./components/effects/MarqueeBand'));
+const Highlights = lazy(() => import('./components/Highlights'));
+const Experience = lazy(() => import('./components/Experience'));
+const AskKapil = lazy(() => import('./components/effects/AskKapil'));
 // Extra pages (each its own chunk; the home page doesn't download them)
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const SkillsPage = lazy(() => import('./pages/SkillsPage'));
@@ -88,8 +92,11 @@ function HomePage({ loading }) {
       <Navbar />
       <main id="main">
         <Hero ready={!loading} />
+        <Section><MarqueeBand /></Section>
         <Section><About /></Section>
+        <Section><Highlights /></Section>
         <Section><Skills /></Section>
+        <Section><Experience /></Section>
         <Section><Education /></Section>
         <Section><Projects /></Section>
         <Section><MoreToExplore /></Section>
@@ -200,6 +207,13 @@ function App() {
           <SocialMagnet />
         </Suspense>
       </ErrorBoundary>
+      {!loading && (
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <AskKapil />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </>
   );
 }

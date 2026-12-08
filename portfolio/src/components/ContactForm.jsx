@@ -5,6 +5,36 @@ import { ArrowUpRight, Sparkles, Mail } from 'lucide-react';
 const WHATSAPP_NUMBER = '917650965133';
 const EMAIL = 'kapil16072004@gmail.com';
 
+const TOPICS = ['Job opportunity', 'Freelance project', 'Collaboration', 'Something else'];
+
+// "What's this about?" chips — a radio group styled as buttons
+const TopicRow = ({ value, onChange }) => (
+  <fieldset className="flex flex-col md:flex-row md:items-start border-t border-black/10 py-7 md:py-12">
+    <legend className="sr-only">What's this about?</legend>
+    <div className="w-full md:w-1/4 mb-4 md:mb-0 md:pt-2" aria-hidden="true">
+      <span className="text-[11px] md:text-xs font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-black/50">About</span>
+    </div>
+    <div className="w-full md:w-3/4 flex flex-wrap gap-2.5">
+      {TOPICS.map((t) => {
+        const selected = value === t;
+        return (
+          <label
+            key={t}
+            className={`cursor-pointer select-none rounded-full border-2 px-4 md:px-5 py-2.5 text-sm md:text-base font-bold transition-all duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo-400 ${
+              selected
+                ? 'border-black bg-black text-white shadow-[3px_3px_0_#818cf8] -translate-x-px -translate-y-px'
+                : 'border-black/15 text-black/70 hover:border-black/50'
+            }`}
+          >
+            <input type="radio" name="topic" value={t} checked={selected} onChange={() => onChange(t)} className="sr-only" />
+            {t}
+          </label>
+        );
+      })}
+    </div>
+  </fieldset>
+);
+
 const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isTextArea = false, autoComplete }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -59,7 +89,7 @@ const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isT
 };
 
 export default function ContactForm() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', message: '', topic: TOPICS[0] });
   const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
@@ -71,11 +101,11 @@ export default function ContactForm() {
     // Encode the whole message — raw "&", "#", "?" or "%" in a user's message
     // used to cut it off or break the WhatsApp link.
     const text = encodeURIComponent(
-      `*New message from portfolio*\n\n*Name:* ${form.name.trim()}\n*Email:* ${form.email.trim()}\n*Message:* ${form.message.trim()}`
+      `*New message from portfolio*\n\n*Name:* ${form.name.trim()}\n*Email:* ${form.email.trim()}\n*About:* ${form.topic}\n*Message:* ${form.message.trim()}`
     );
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
-    setForm({ name: '', email: '', message: '' });
+    setForm({ name: '', email: '', message: '', topic: TOPICS[0] });
     setTimeout(() => setSubmitted(false), 5000);
   };
 
@@ -140,6 +170,7 @@ export default function ContactForm() {
                   placeholder="you@example.com"
                   autoComplete="email"
                 />
+                <TopicRow value={form.topic} onChange={(topic) => setForm({ ...form, topic })} />
                 <SimpleRow
                   label="Message"
                   id="message"

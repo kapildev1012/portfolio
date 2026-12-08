@@ -8,6 +8,7 @@ import {
   siNodedotjs, siExpress, siSocketdotio, siJsonwebtokens, siLaravel, siDjango,
   siMongodb, siMongoose, siMysql, siPostgresql,
   siNumpy, siPandas, siOpencv,
+  siWebrtc, siFlask, siScikitlearn, siOpenjdk, siC, siChartdotjs, siJupyter, siGooglecolab, siEjs,
   siGit, siGithub, siDocker, siPostman, siFigma, siVercel, siNetlify, siRender, siCloudinary, siNpm,
 } from 'simple-icons';
 
@@ -22,6 +23,8 @@ export const SKILL_GROUPS = [
       icon('TypeScript', siTypescript),
       icon('Python', siPython),
       icon('PHP', siPhp),
+      icon('Java', siOpenjdk),
+      icon('C', siC),
       mark('DSA', '{ }', '#10b981'),
     ],
   },
@@ -36,6 +39,7 @@ export const SKILL_GROUPS = [
       icon('HTML5', siHtml5),
       icon('CSS3', siCss),
       icon('Vite', siVite),
+      icon('Chart.js', siChartdotjs),
     ],
   },
   {
@@ -55,8 +59,11 @@ export const SKILL_GROUPS = [
       mark('REST APIs', 'API', '#6366f1'),
       icon('Socket.IO', siSocketdotio),
       icon('JWT', siJsonwebtokens),
+      icon('WebRTC', siWebrtc),
+      icon('EJS', siEjs),
       icon('Laravel', siLaravel),
       icon('Django', siDjango),
+      icon('Flask', siFlask),
     ],
   },
   {
@@ -74,6 +81,9 @@ export const SKILL_GROUPS = [
       icon('NumPy', siNumpy),
       icon('Pandas', siPandas),
       icon('OpenCV', siOpencv),
+      icon('Scikit-learn', siScikitlearn),
+      icon('Jupyter', siJupyter),
+      icon('Google Colab', siGooglecolab),
     ],
   },
   {

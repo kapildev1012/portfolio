@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { scrollToTop } from "../lib/scroll";
+import { useDockVisible } from "../hooks/useDockVisible";
 import { Dock, DockIcon } from "./ui/dock";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/tooltip";
 import { Separator } from "@radix-ui/react-separator";
@@ -37,32 +37,6 @@ const SOCIALS = [
     { name: 'X', url: 'https://x.com/kapildev921390', icon: ICONS.Twitter },
     { name: 'Email', url: 'mailto:kapil16072004@gmail.com', icon: ICONS.Mail }
 ];
-
-// Tuck the dock away while reading (scrolling down), bring it back on
-// scroll-up or at the very top/bottom so it never sits on top of content.
-function useDockVisible() {
-    const [visible, setVisible] = useState(true);
-    const lastY = useRef(0);
-    useEffect(() => {
-        let raf = 0;
-        const onScroll = () => {
-            if (raf) return;
-            raf = requestAnimationFrame(() => {
-                raf = 0;
-                const y = window.scrollY;
-                const max = document.documentElement.scrollHeight - window.innerHeight;
-                const delta = y - lastY.current;
-                if (y < 120 || y > max - 80) setVisible(true);
-                else if (delta > 6) setVisible(false);
-                else if (delta < -6) setVisible(true);
-                lastY.current = y;
-            });
-        };
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
-    }, []);
-    return visible;
-}
 
 export default function SocialMagnet() {
     const visible = useDockVisible();

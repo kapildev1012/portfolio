@@ -22,6 +22,16 @@ const TIMELINE = [
     ],
   },
   {
+    icon: Briefcase,
+    period: '2023 – 2024',
+    title: 'Event Organiser & Host',
+    org: 'HPTU Tech Fest, Himachal Pradesh Technical University',
+    points: [
+      'Hosted the university tech fest: technical events, hackathons and workshops for 500+ students across departments.',
+      'Ran scheduling, speakers, registrations and on-ground logistics, and mentored juniors on projects and AI/ML demos.',
+    ],
+  },
+  {
     icon: GraduationCap,
     period: '2023 – 2027',
     title: 'B.Tech, Computer Science & Engineering',
@@ -46,10 +56,11 @@ const TIMELINE = [
 const RESEARCH = [
   { title: 'AI Attendance System', text: 'Facial recognition for secure student attendance logging.' },
   { title: 'Face Recognition Surveillance', text: 'Camera-based, real-time recognition for security tracking.' },
-  { title: 'Virtual Class Platform', text: 'Collaborative classroom with multi-user video and document sharing.' },
+  { title: 'Virtual Class Platform', text: 'Multi-user WebRTC video, live document sharing and chat for remote classes.' },
 ];
 
 const LEADERSHIP = [
+  'Hosted and organised the HPTU Tech Fest for 500+ participants.',
   'Selected as group leader for multiple engineering project teams (DSA groups and AI/ML initiatives).',
   'Organized the Engineering Day Hackathon competition.',
   'Recognized for entrepreneurial projects pitched to businesses — Wellfire Restaurant and Café Hotspot.',

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, memo } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState, memo } from 'react';
+import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { ScrambleText } from './ui/ScrambleText';
 import { Highlighter } from "@/components/ui/highlighter";
 import { ArrowUpRight, Github, Code2, Plus } from 'lucide-react';
@@ -203,6 +203,74 @@ const ProjectCard = memo(({ project, index }) => {
 });
 ProjectCard.displayName = 'ProjectCard';
 
+
+// ---- Desktop: featured projects scroll sideways while the section is pinned ----
+function useMediaQuery(query) {
+  const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMatch(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, [query]);
+  return match;
+}
+
+function FeaturedRail({ projects }) {
+  const wrapRef = useRef(null);
+  const trackRef = useRef(null);
+  const [distance, setDistance] = useState(0);
+  const [current, setCurrent] = useState(0);
+
+  // how far the track has to travel = its width minus the viewport width
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const measure = () => setDistance(Math.max(0, track.scrollWidth - window.innerWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(track);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end end'] });
+  const x = useTransform(scrollYProgress, (v) => -v * distance);
+  const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+  useMotionValueEvent(scrollYProgress, 'change', (v) =>
+    setCurrent(Math.min(projects.length - 1, Math.round(v * (projects.length - 1))))
+  );
+
+  return (
+    <div ref={wrapRef} className="relative" style={{ height: `calc(100vh + ${distance}px)` }}>
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        <div className="section-wrap mb-6 flex items-center justify-between font-mono text-xs text-black/50">
+          <span className="flex items-center gap-3">
+            Keep scrolling
+            <span className="relative block h-[3px] w-28 overflow-hidden bg-black/10" aria-hidden="true">
+              <motion.span className="absolute inset-y-0 left-0 bg-black" style={{ width: bar }} />
+            </span>
+          </span>
+          <span className="tabular-nums text-black">
+            {String(current + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+          </span>
+        </div>
+        <motion.div
+          ref={trackRef}
+          style={{ x }}
+          className="flex w-max gap-8 pl-[clamp(20px,5vw,64px)] pr-[clamp(20px,5vw,64px)] xl:pl-[max(64px,calc((100vw-1280px)/2+64px))]"
+        >
+          {projects.map((project, index) => (
+            <div key={project.repoUrl || project.title} className="w-[min(620px,44vw)] shrink-0">
+              <ProjectCard project={project} index={index} />
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
 // The 3 featured projects shown by default (hardcoded, curated)
 const FEATURED = [
   {
@@ -269,11 +337,13 @@ export default function Projects() {
 
   const allProjects = [...FEATURED, ...extraProjects];
   const displayedProjects = showAll ? allProjects : FEATURED;
+  // Pinned sideways rail on laptops/desktops; phones and reduced motion keep the grid
+  const railEnabled = useMediaQuery('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
 
   return (
     <section
       id="projects"
-      className="relative w-full flex flex-col items-center bg-white overflow-hidden py-20 md:py-32"
+      className="relative w-full flex flex-col items-center bg-white overflow-x-clip py-20 md:py-32"
     >
       <div className="relative z-10 w-full section-wrap">
         {/* Header */}
@@ -304,12 +374,30 @@ export default function Projects() {
           </motion.h2>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
-          {displayedProjects.map((project, index) => (
-            <ProjectCard key={project.repoUrl || project.title} project={project} index={index} />
-          ))}
+        {/* Grid (phones/tablets: everything; desktop: only the archive below the rail) */}
+        {!railEnabled && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
+            {displayedProjects.map((project, index) => (
+              <ProjectCard key={project.repoUrl || project.title} project={project} index={index} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {railEnabled && (
+        <div className="w-full">
+          <FeaturedRail projects={FEATURED} />
+          {showAll && extraProjects.length > 0 && (
+            <div className="section-wrap mt-20 grid grid-cols-3 gap-x-8 gap-y-20">
+              {extraProjects.map((project, index) => (
+                <ProjectCard key={project.repoUrl || project.title} project={project} index={FEATURED.length + index} />
+              ))}
+            </div>
+          )}
         </div>
+      )}
+
+      <div className="relative z-10 w-full section-wrap">
 
         {/* Show More */}
         <motion.div

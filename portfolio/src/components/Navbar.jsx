@@ -31,7 +31,7 @@ const PAGE_LINKS = [
 ];
 
 // Sections that map to a nav item (education sits between skills & projects)
-const SPY_MAP = { about: 'about', skills: 'skills', education: 'skills', projects: 'projects', contact: 'contact' };
+const SPY_MAP = { about: 'about', highlights: 'about', skills: 'skills', experience: 'skills', education: 'skills', projects: 'projects', explore: 'projects', contact: 'contact' };
 
 function useActiveSection() {
     const [active, setActive] = useState(null);

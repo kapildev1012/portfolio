@@ -4,6 +4,7 @@ import RotatingText from './RotatingText';
 import { ScrambleText } from './ui/ScrambleText';
 import ErrorBoundary from './ErrorBoundary';
 import { hasFinePointer, scrollToId } from '../lib/scroll';
+import HeroHud from './effects/HeroHud';
 
 // The Spline runtime is ~2 MB — load it in its own chunk so text/CTA paint first.
 const Spline = lazy(() => import('@splinetool/react-spline'));
@@ -157,6 +158,8 @@ export default function Hero({ ready = true }) {
           </div>
         </div>
       </div>
+
+      <HeroHud />
 
       {/* Scroll cue */}
       <button

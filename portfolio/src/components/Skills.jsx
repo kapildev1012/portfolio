@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { VelocityText } from './ScrollVelocity';
 import SkillIcon from './SkillIcon';
+import SkillKeyboard from './effects/SkillKeyboard';
 import { SKILL_GROUPS, SKILL_COUNT } from '../data/skills';
 
 // Two marquee rows built from the shared skills list
@@ -94,6 +95,11 @@ export default function Skills() {
             </VelocityText>
           </div>
         </div>
+      </div>
+
+      {/* Interactive keyboard of every skill */}
+      <div className="relative z-10">
+        <SkillKeyboard />
       </div>
     </section>
   );
