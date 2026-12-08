@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import NotFoundPage from './NotFoundPage';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Check } from 'lucide-react';
 import PageShell, { SectionTitle } from '../components/PageShell';
@@ -13,7 +14,7 @@ const fade = {
 function Meta({ label, children }) {
   return (
     <div className="py-4 border-t border-zinc-200">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">{label}</dt>
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">{label}</dt>
       <dd className="mt-1.5 text-[15px] text-zinc-800">{children}</dd>
     </div>
   );
@@ -23,7 +24,7 @@ export default function CaseStudyPage() {
   const { slug } = useParams();
   const study = getCaseStudy(slug);
   usePageTitle(study ? `${study.title} — Case study` : null);
-  if (!study) return <Navigate to="/" replace />;
+  if (!study) return <NotFoundPage />;
 
   const index = CASE_STUDIES.indexOf(study);
   const next = CASE_STUDIES[(index + 1) % CASE_STUDIES.length];
@@ -128,10 +129,10 @@ export default function CaseStudyPage() {
       >
         <img src={next.image} alt="" className="h-16 w-24 sm:h-20 sm:w-32 shrink-0 rounded-lg object-cover object-top bg-zinc-100" loading="lazy" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Next case study</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Next case study</p>
           <p className="mt-1 text-lg font-semibold text-zinc-900 truncate">{next.title}</p>
         </div>
-        <ArrowRight size={20} className="shrink-0 text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-1 transition-all" aria-hidden="true" />
+        <ArrowRight size={20} className="shrink-0 text-zinc-500 group-hover:text-zinc-900 group-hover:translate-x-1 transition-all" aria-hidden="true" />
       </Link>
     </PageShell>
   );

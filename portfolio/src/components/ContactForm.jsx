@@ -63,7 +63,7 @@ const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isT
             placeholder={placeholder}
             required
             rows={3}
-            className="contact-input w-full bg-transparent border-none outline-none text-black font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl placeholder:text-black/20 min-h-[110px] resize-none leading-tight tracking-tighter"
+            className="contact-input w-full bg-transparent border-none outline-none text-black font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl placeholder:text-black/30 min-h-[110px] resize-none leading-tight tracking-tighter"
           />
         ) : (
           <input
@@ -77,7 +77,7 @@ const SimpleRow = ({ label, id, type = "text", value, onChange, placeholder, isT
             placeholder={placeholder}
             required
             autoComplete={autoComplete}
-            className="contact-input w-full bg-transparent border-none outline-none text-black font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl placeholder:text-black/20 leading-tight tracking-tighter"
+            className="contact-input w-full bg-transparent border-none outline-none text-black font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl placeholder:text-black/30 leading-tight tracking-tighter"
           />
         )}
 
@@ -126,7 +126,7 @@ export default function ContactForm() {
             </h2>
             <p className="mt-5 md:mt-8 text-black/55 text-base md:text-lg font-medium tracking-tight max-w-xl">
               Available for freelance projects and full-time roles. Send a message on WhatsApp, or email{' '}
-              <a href={`mailto:${EMAIL}`} className="text-black underline decoration-black/25 underline-offset-4 hover:decoration-black break-all">{EMAIL}</a>.
+              <a href={`mailto:${EMAIL}`} className="text-black underline decoration-black/25 underline-offset-4 hover:decoration-black [overflow-wrap:anywhere]">kapil16072004<wbr />@gmail.com</a>.
             </p>
           </motion.div>
         </div>

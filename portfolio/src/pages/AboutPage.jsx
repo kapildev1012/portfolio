@@ -135,7 +135,7 @@ export default function AboutPage() {
                 <span className="absolute -left-[13px] top-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500">
                   <Icon size={12} aria-hidden="true" />
                 </span>
-                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
                   {item.period}
                   {item.current && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] tracking-wider text-emerald-600">

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -28,6 +28,7 @@ const AskKapil = lazy(() => import('./components/effects/AskKapil'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const SkillsPage = lazy(() => import('./pages/SkillsPage'));
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const SmoothCursor = lazy(() =>
   import('./components/ui/smooth-cursor').then(m => ({ default: m.SmoothCursor }))
 );
@@ -198,7 +199,7 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/skills" element={<SkillsPage />} />
             <Route path="/work/:slug" element={<CaseStudyPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

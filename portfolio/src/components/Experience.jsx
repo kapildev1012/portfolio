@@ -81,14 +81,14 @@ function SaveCard({ role }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-      className="relative pl-10 md:pl-14"
+      className="relative pl-7 sm:pl-10 md:pl-14"
     >
       {/* pixel node on the timeline */}
       <span
-        className={`absolute left-[11px] md:left-[19px] top-7 h-3 w-3 -translate-x-1/2 ${role.now ? 'bg-emerald-400 shadow-[0_0_12px_#34d399]' : 'bg-indigo-400'}`}
+        className={`absolute left-[7px] sm:left-[11px] md:left-[19px] top-7 h-3 w-3 -translate-x-1/2 ${role.now ? 'bg-emerald-400 shadow-[0_0_12px_#34d399]' : 'bg-indigo-400'}`}
         aria-hidden="true"
       />
-      <div className="rounded-2xl border border-white/10 bg-[#0f1629] p-5 md:p-7 shadow-[5px_5px_0_rgba(129,140,248,0.35)]">
+      <div className="rounded-2xl border border-white/10 bg-[#0f1629] p-4 sm:p-5 md:p-7 shadow-[5px_5px_0_rgba(129,140,248,0.35)]">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-white/60">
           <span className="rounded bg-indigo-500 px-2 py-0.5 font-bold text-white">{role.save}</span>
           <span>{role.period}</span>
@@ -104,7 +104,7 @@ function SaveCard({ role }) {
         <p className="mt-4 text-white/75 leading-relaxed">{role.intro}</p>
         <ul className="mt-4 space-y-2.5">
           {role.points.map((p) => (
-            <li key={p} className="relative pl-5 text-[15px] leading-relaxed text-white/65">
+            <li key={p} className="relative pl-4 sm:pl-5 text-[15px] leading-relaxed text-white/65">
               <span className="absolute left-0 top-[0.6em] h-1.5 w-1.5 bg-indigo-400" aria-hidden="true" />
               {p}
             </li>
@@ -144,9 +144,9 @@ export default function Experience() {
 
           <div ref={listRef} className="relative space-y-8 md:space-y-10">
             {/* track + scroll-linked fill */}
-            <div className="absolute left-[11px] md:left-[19px] top-0 bottom-0 w-[3px] -translate-x-1/2 bg-white/[0.06]" aria-hidden="true" />
+            <div className="absolute left-[7px] sm:left-[11px] md:left-[19px] top-0 bottom-0 w-[3px] -translate-x-1/2 bg-white/[0.06]" aria-hidden="true" />
             <motion.div
-              className="absolute left-[11px] md:left-[19px] top-0 bottom-0 w-[3px] -translate-x-1/2 origin-top bg-gradient-to-b from-emerald-400 via-indigo-400 to-fuchsia-400"
+              className="absolute left-[7px] sm:left-[11px] md:left-[19px] top-0 bottom-0 w-[3px] -translate-x-1/2 origin-top bg-gradient-to-b from-emerald-400 via-indigo-400 to-fuchsia-400"
               style={{ scaleY: fill }}
               aria-hidden="true"
             />

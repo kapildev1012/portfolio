@@ -55,7 +55,7 @@ export default function SocialMagnet() {
             aria-hidden={visible ? undefined : true}
         >
             <TooltipProvider>
-                <Dock className="bg-white/95 border border-black/5 shadow-2xl rounded-full px-3 md:px-4 py-1.5 md:py-2 flex items-center gap-1 md:gap-2">
+                <Dock className="bg-neutral-950/85 backdrop-blur-md border border-white/10 text-white/80 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)] rounded-full px-2.5 md:px-3 py-1.5 h-auto flex items-center gap-1 md:gap-1.5">
                     <DockIcon>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -67,10 +67,10 @@ export default function SocialMagnet() {
                                     aria-label="Home"
                                     className={cn(
                                         buttonVariants({ variant: "ghost", size: "icon" }),
-                                        "size-10 md:size-12 rounded-full hover:bg-black/5 transition-colors"
+                                        "size-11 md:size-11 rounded-full text-white/80 hover:text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400 transition-colors"
                                     )}
                                 >
-                                    <HomeIcon className="size-5 md:size-6" aria-hidden="true" />
+                                    <HomeIcon className="size-5" aria-hidden="true" />
                                 </motion.a>
                             </TooltipTrigger>
                             <TooltipContent>
@@ -78,7 +78,7 @@ export default function SocialMagnet() {
                             </TooltipContent>
                         </Tooltip>
                     </DockIcon>
-                    <Separator orientation="vertical" className="h-4 md:h-6 bg-black/10" />
+                    <Separator orientation="vertical" className="h-5 w-px bg-white/15" />
                     {SOCIALS.map((social, idx) => (
                         <DockIcon key={social.name}>
                             <Tooltip>
@@ -94,10 +94,10 @@ export default function SocialMagnet() {
                                         aria-label={social.name}
                                         className={cn(
                                             buttonVariants({ variant: "ghost", size: "icon" }),
-                                            "size-10 md:size-12 rounded-full hover:bg-black/5 transition-colors"
+                                            "size-11 md:size-11 rounded-full text-white/80 hover:text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400 transition-colors"
                                         )}
                                     >
-                                        <social.icon className="size-5 md:size-6" aria-hidden="true" />
+                                        <social.icon className="size-5" aria-hidden="true" />
                                     </motion.a>
                                 </TooltipTrigger>
                                 <TooltipContent>

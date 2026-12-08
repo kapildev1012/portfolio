@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, memo } from 'react';
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { ScrambleText } from './ui/ScrambleText';
 import { Highlighter } from "@/components/ui/highlighter";
-import { ArrowUpRight, Github, Code2, Plus } from 'lucide-react';
+import { ArrowUpRight, Github, Plus } from 'lucide-react';
 import { scrollToId } from '../lib/scroll';
 import { Link } from 'react-router-dom';
 import { caseStudySlugFor } from '../data/caseStudies';
@@ -404,7 +404,7 @@ export default function Projects() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="mt-16 md:mt-24 flex flex-col items-center"
+          className="mt-14 md:mt-20 flex flex-col items-center"
         >
           {extraProjects.length > 0 && (
             <button
@@ -414,23 +414,13 @@ export default function Projects() {
                 if (showAll) scrollToId('projects');
                 setShowAll(!showAll);
               }}
-              className="group flex flex-col items-center gap-6 md:gap-8"
+              className="group inline-flex items-center gap-3 rounded-full border-2 border-black px-6 py-3.5 text-sm md:text-base font-bold text-black transition-all duration-300 hover:bg-black hover:text-white hover:shadow-[4px_4px_0_#818cf8] hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
-              <div aria-hidden="true" className="w-[1px] h-16 md:h-24 bg-gradient-to-b from-transparent via-black/10 to-transparent" />
-              <span className="text-black/55 group-hover:text-black font-black text-[10px] tracking-[0.35em] md:tracking-[0.5em] uppercase transition-all duration-500">
-                {showAll ? 'Collapse Gallery' : `Explore full archive (${extraProjects.length})`}
-              </span>
-              <div className="p-5 md:p-6 rounded-full border border-black/10 group-hover:border-black/20 group-hover:bg-black/5 transition-all duration-700">
-                <Plus size={24} aria-hidden="true" className={`text-black/40 group-hover:text-black transition-all transform duration-700 ${showAll ? 'rotate-45' : 'group-hover:rotate-90'}`} />
-              </div>
+              {showAll ? 'Show fewer projects' : `View ${extraProjects.length} more projects`}
+              <Plus size={18} aria-hidden="true" className={`transition-transform duration-500 ${showAll ? 'rotate-45' : 'group-hover:rotate-90'}`} />
             </button>
           )}
-
-          <div aria-hidden="true" className="mt-20 md:mt-32 flex items-center justify-center gap-3 md:gap-10 text-black/[0.05] select-none w-full overflow-hidden">
-            <Code2 className="hidden sm:block shrink-0 w-4 h-4 md:w-6 md:h-6" />
-            <span className="text-[clamp(1.1rem,5.2vw,5rem)] font-black uppercase tracking-tightest whitespace-nowrap leading-none">Technical_Excellence</span>
-            <Code2 className="hidden sm:block shrink-0 w-4 h-4 md:w-6 md:h-6" />
-          </div>
+          <div aria-hidden="true" className="h-16 md:h-24" />
         </motion.div>
       </div>
     </section>

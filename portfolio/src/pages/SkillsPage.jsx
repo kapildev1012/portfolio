@@ -50,7 +50,7 @@ export default function SkillsPage() {
       </motion.section>
 
       <section className="mt-16">
-        <SectionTitle aside={<span className="mb-1 text-sm text-zinc-400">{SKILL_COUNT} technologies</span>}>Technical stack</SectionTitle>
+        <SectionTitle aside={<span className="mb-1 text-sm text-zinc-500">{SKILL_COUNT} technologies</span>}>Technical stack</SectionTitle>
         <div className="space-y-4">
           {SKILL_GROUPS.map((g) => (
             <div key={g.group} className="rounded-2xl border border-zinc-200 p-5 sm:p-6">
