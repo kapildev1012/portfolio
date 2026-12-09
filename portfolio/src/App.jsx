@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -20,10 +20,15 @@ const SocialMagnet = lazy(() => import('./components/SocialMagnet'));
 const ContactForm = lazy(() => import('./components/ContactForm'));
 const Footer = lazy(() => import('./components/Footer'));
 const MoreToExplore = lazy(() => import('./components/MoreToExplore'));
+const MarqueeBand = lazy(() => import('./components/effects/MarqueeBand'));
+const Highlights = lazy(() => import('./components/Highlights'));
+const Experience = lazy(() => import('./components/Experience'));
+const AskKapil = lazy(() => import('./components/effects/AskKapil'));
 // Extra pages (each its own chunk; the home page doesn't download them)
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const SkillsPage = lazy(() => import('./pages/SkillsPage'));
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const SmoothCursor = lazy(() =>
   import('./components/ui/smooth-cursor').then(m => ({ default: m.SmoothCursor }))
 );
@@ -88,8 +93,11 @@ function HomePage({ loading }) {
       <Navbar />
       <main id="main">
         <Hero ready={!loading} />
+        <Section><MarqueeBand /></Section>
         <Section><About /></Section>
+        <Section><Highlights /></Section>
         <Section><Skills /></Section>
+        <Section><Experience /></Section>
         <Section><Education /></Section>
         <Section><Projects /></Section>
         <Section><MoreToExplore /></Section>
@@ -191,7 +199,7 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/skills" element={<SkillsPage />} />
             <Route path="/work/:slug" element={<CaseStudyPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
@@ -200,6 +208,13 @@ function App() {
           <SocialMagnet />
         </Suspense>
       </ErrorBoundary>
+      {!loading && (
+        <ErrorBoundary>
+          <Suspense fallback={null}>
+            <AskKapil />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </>
   );
 }

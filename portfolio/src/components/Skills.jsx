@@ -1,46 +1,18 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { VelocityText } from './ScrollVelocity';
-import {
-  Figma, Git, Javascript, Mysql, Nextjs, Node, Php, PostgreSQL,
-  ReactLogo, Typescript, Bootstrap, Css, Django, Html, MongoDB, Postman, Tailwind
-} from './SkillLogos';
+import SkillIcon from './SkillIcon';
+import SkillKeyboard from './effects/SkillKeyboard';
+import { SKILL_GROUPS, SKILL_COUNT } from '../data/skills';
 
-const SKILLS_DATA = [
-  {
-    category: "Frontend & Core",
-    skills: [
-      { name: "React", logo: <ReactLogo />, color: "#61DAFB" },
-      { name: "Next.js", logo: <Nextjs />, color: "#FFFFFF" },
-      { name: "JavaScript", logo: <Javascript />, color: "#F7DF1E" },
-      { name: "TypeScript", logo: <Typescript />, color: "#3178C6" },
-      { name: "Tailwind", logo: <Tailwind />, color: "#06B6D4" },
-      { name: "Bootstrap", logo: <Bootstrap />, color: "#7952B3" },
-      { name: "HTML5", logo: <Html />, color: "#E34F26" },
-      { name: "CSS3", logo: <Css />, color: "#1572B6" },
-    ]
-  },
-  {
-    category: "Backend & Systems",
-    skills: [
-      { name: "Node.js", logo: <Node />, color: "#339933" },
-      { name: "Django", logo: <Django />, color: "#092E20" },
-      { name: "PHP", logo: <Php />, color: "#777BB4" },
-      { name: "Postman", logo: <Postman />, color: "#FF6C37" },
-      { name: "Git", logo: <Git />, color: "#F05032" },
-      { name: "Figma", logo: <Figma />, color: "#F24E1E" },
-    ]
-  },
-  {
-    category: "Databases",
-    skills: [
-      { name: "MongoDB", logo: <MongoDB />, color: "#47A248" },
-      { name: "PostgreSQL", logo: <PostgreSQL />, color: "#4169E1" },
-      { name: "MySQL", logo: <Mysql />, color: "#4479A1" },
-    ]
-  }
-];
+// Two marquee rows built from the shared skills list
+const byGroup = (...names) => SKILL_GROUPS.filter((g) => names.includes(g.group)).flatMap((g) => g.items);
+const ROW_ONE = byGroup('Languages & Core', 'Frontend & UI', 'Motion & 3D');
+const ROW_TWO = byGroup('Backend & APIs', 'Databases', 'Data & AI', 'Tools & Deployment');
 
-const SkillCard = ({ name, logo, color }) => {
+const SkillCard = ({ item }) => {
+  const { name, hex: color } = item;
   return (
     <motion.div
       whileHover={{ scale: 1.08, zIndex: 50 }}
@@ -53,8 +25,8 @@ const SkillCard = ({ name, logo, color }) => {
         style={{ backgroundColor: color }}
       />
       
-      <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-14 md:h-14 mb-3 md:mb-4 transition-all duration-500 transform group-hover:scale-110">
-        {logo}
+      <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-12 md:h-12 mb-3 md:mb-4 transition-transform duration-500 group-hover:scale-110 text-base md:text-xl">
+        <SkillIcon item={item} theme="dark" />
       </div>
       
       <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] md:tracking-[0.3em] text-white/55 group-hover:text-white transition-colors">
@@ -93,25 +65,41 @@ export default function Skills() {
           >
             Engineering<br /> <span className="text-white/25">The Performance.</span>
           </motion.h2>
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2"
+          >
+            <p className="text-white/55 text-sm md:text-base">{SKILL_COUNT} technologies I build with</p>
+            <Link
+              to="/skills"
+              className="inline-flex items-center gap-1.5 py-1.5 text-sm md:text-base font-semibold text-white underline decoration-white/30 underline-offset-[6px] hover:decoration-white transition-colors"
+            >
+              See the full stack <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </motion.div>
         </header>
 
         <div className="flex flex-col gap-6 md:gap-10">
           <div className="flex flex-col gap-4">
-            <VelocityText baseVelocity={-22} numCopies={4}>
-              {SKILLS_DATA[0].skills.map((skill, i) => (
-                <SkillCard key={skill.name + i} {...skill} />
-              ))}
+            <VelocityText baseVelocity={-22} numCopies={3}>
+              {ROW_ONE.map((item) => <SkillCard key={item.name} item={item} />)}
             </VelocityText>
           </div>
 
           <div className="flex flex-col gap-4">
-            <VelocityText baseVelocity={22} numCopies={4}>
-              {SKILLS_DATA[1].skills.concat(SKILLS_DATA[2].skills).map((skill, i) => (
-                <SkillCard key={skill.name + i} {...skill} />
-              ))}
+            <VelocityText baseVelocity={22} numCopies={3}>
+              {ROW_TWO.map((item) => <SkillCard key={item.name} item={item} />)}
             </VelocityText>
           </div>
         </div>
+      </div>
+
+      {/* Interactive keyboard of every skill */}
+      <div className="relative z-10">
+        <SkillKeyboard />
       </div>
     </section>
   );

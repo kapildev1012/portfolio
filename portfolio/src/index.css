@@ -676,12 +676,32 @@ html.lenis, html.lenis body { height: auto; }
   a:focus-visible .project-cta { opacity: 1; transform: scale(1); }
 }
 
-/* ========== PERFORMANCE ========== */
-/* Off-screen sections skip layout/paint until they're near the viewport */
-#skills, #education, #projects, #contact {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
+/* ========== EFFECTS (see docs/EFFECTS.md) ========== */
+.hud-spin { animation: hud-spin 18s linear infinite; transform-origin: 50% 50%; }
+@keyframes hud-spin { to { transform: rotate(360deg); } }
+
+/* Tilted marquee band */
+.band-track { display: flex; width: max-content; animation: band-scroll var(--band-speed, 40s) linear infinite; }
+.band-track.reverse { animation-direction: reverse; }
+@keyframes band-scroll { to { transform: translateX(-50%); } }
+
+/* 3D skill keyboard */
+.keyboard-stage { perspective: 1400px; }
+.keyboard-board {
+  transform: rotateX(14deg);
+  transform-style: preserve-3d;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.45), 0 10px 0 #05070d;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
+@media (min-width: 1024px) {
+  .keyboard-board { transform: rotateX(34deg) rotateZ(-8deg); }
+  .keyboard-stage:hover .keyboard-board { transform: rotateX(26deg) rotateZ(-5deg); }
+}
+.skill-key:focus-visible span { outline: 2px solid #818cf8; outline-offset: 2px; }
+
+/* Blinking typewriter caret */
+.type-caret { display: inline-block; width: 0.08em; margin-left: 0.06em; background: currentColor; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
 
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
@@ -694,6 +714,8 @@ html.lenis, html.lenis body { height: auto; }
 section {
   contain: content;
 }
+/* sections with sticky/pinned children need normal containment */
+#projects, #experience { contain: none; }
 
 /* GPU compositing for fixed elements */
 .navbar-glass,
@@ -705,6 +727,7 @@ section {
 /* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
   .hero-scroll-cue svg { animation: none; }
+  .hud-spin, .band-track, .type-caret { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

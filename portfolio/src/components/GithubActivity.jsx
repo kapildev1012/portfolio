@@ -186,7 +186,7 @@ export default function GithubActivity() {
           {/* 4-week activity */}
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">Last 4 weeks</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/60">Last 4 weeks</p>
               {d.streak > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-orange-500/15 px-2 py-0.5 text-[11px] font-bold text-orange-300">
                   <Flame size={12} aria-hidden="true" /> {d.streak}d streak
@@ -209,13 +209,13 @@ export default function GithubActivity() {
                 );
               })}
             </div>
-            <p className="mt-3 text-[12px] text-white/45">{d.activeDays} active days · public activity</p>
+            <p className="mt-3 text-[12px] text-white/60">{d.activeDays} active days · public activity</p>
           </div>
 
           {/* Language bar */}
           {d.languages.length > 0 && (
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">Languages across repos</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/60">Languages across repos</p>
               <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/5">
                 {d.languages.map((l) => (
                   <motion.span key={l.name} initial={{ width: 0 }} animate={{ width: `${l.pct}%` }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }} style={{ background: l.color }} />
@@ -225,7 +225,7 @@ export default function GithubActivity() {
                 {d.languages.map((l) => (
                   <li key={l.name} className="flex items-center gap-1.5 text-[12px] text-white/70">
                     <span className="h-2 w-2 rounded-full" style={{ background: l.color }} aria-hidden="true" />
-                    {l.name} <span className="text-white/35">{l.pct}%</span>
+                    {l.name} <span className="text-white/55">{l.pct}%</span>
                   </li>
                 ))}
               </ul>
@@ -237,7 +237,7 @@ export default function GithubActivity() {
       {/* Recent commits */}
       <div className="relative mt-4">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">Recent commits</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/60">Recent commits</p>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" /> Live sync
           </span>
@@ -251,7 +251,7 @@ export default function GithubActivity() {
                 <GitCommitHorizontal size={16} className="shrink-0 text-white/40" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-white/90">{c.message}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-white/45">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-white/60">
                     <FolderGit2 size={12} aria-hidden="true" /> {c.repo} · {timeAgo(c.when)}
                   </p>
                 </div>

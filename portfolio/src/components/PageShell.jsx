@@ -102,7 +102,7 @@ export default function PageShell({ children }) {
 export function SectionTitle({ children, aside }) {
   return (
     <div className="flex items-end justify-between gap-4 mb-6">
-      <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-zinc-400">{children}</h2>
+      <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-zinc-500">{children}</h2>
       {aside}
     </div>
   );

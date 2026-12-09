@@ -65,24 +65,39 @@ export function Highlighter({
 
     const annotation = annotate(element, annotationConfig)
     annotationRef.current = annotation
-    annotation.show()
 
-    // Redraw (without replaying the animation) only when the text itself
-    // changes size. The old version also watched document.body, so every
-    // lazy-loaded section restarted a 10-second animation.
-    let lastW = element.offsetWidth
-    let lastH = element.offsetHeight
-    const resizeObserver = new ResizeObserver(() => {
-      if (element.offsetWidth === lastW && element.offsetHeight === lastH) return
-      lastW = element.offsetWidth
-      lastH = element.offsetHeight
+    // Wait for the heading's own reveal animation to settle before measuring,
+    // otherwise the line is drawn where the text *was* mid-slide.
+    const showTimer = window.setTimeout(() => annotation.show(), 650)
+
+    // The annotation is positioned in page coordinates, so redraw it (without
+    // replaying the animation) whenever the text or anything above it moves —
+    // e.g. lazy sections loading, fonts swapping, window resizes.
+    let lastRect = ""
+    let raf = 0
+    const redraw = () => {
+      raf = 0
+      const r = element.getBoundingClientRect()
+      const key = `${Math.round(r.left + window.scrollX)}:${Math.round(r.top + window.scrollY)}:${Math.round(r.width)}:${Math.round(r.height)}`
+      if (key === lastRect) return
+      const first = lastRect === ""
+      lastRect = key
+      if (first || !annotation.isShowing()) return
       annotation.animate = false
       annotation.hide()
       annotation.show()
-    })
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(redraw) }
+    redraw()
+    const resizeObserver = new ResizeObserver(schedule)
     resizeObserver.observe(element)
+    resizeObserver.observe(document.body)
+    window.addEventListener("resize", schedule)
 
     return () => {
+      window.clearTimeout(showTimer)
+      cancelAnimationFrame(raf)
+      window.removeEventListener("resize", schedule)
       resizeObserver.disconnect()
       // remove *this* annotation (the old code created a new one and removed that)
       annotation.remove()
@@ -99,9 +114,14 @@ export function Highlighter({
     multiline,
   ])
 
+  // rough-notation appends its <svg> to the element's *parent* and positions
+  // it from that parent's top-left, so the parent must be a positioned box
+  // that hugs the text — otherwise the line lands somewhere up the page.
   return (
-    <span ref={elementRef} className="relative inline-block bg-transparent">
-      {children}
+    <span className="relative inline-block">
+      <span ref={elementRef} className="relative inline-block bg-transparent">
+        {children}
+      </span>
     </span>
   )
 }

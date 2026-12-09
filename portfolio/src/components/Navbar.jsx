@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -31,7 +31,7 @@ const PAGE_LINKS = [
 ];
 
 // Sections that map to a nav item (education sits between skills & projects)
-const SPY_MAP = { about: 'about', skills: 'skills', education: 'skills', projects: 'projects', contact: 'contact' };
+const SPY_MAP = { about: 'about', highlights: 'about', skills: 'skills', experience: 'skills', education: 'skills', projects: 'projects', explore: 'projects', contact: 'contact' };
 
 function useActiveSection() {
     const [active, setActive] = useState(null);
@@ -63,6 +63,8 @@ export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [hovered, setHovered]       = useState(null);
     const active = useActiveSection();
+    const openerRef = useRef(null);
+    const menuRef = useRef(null);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
@@ -75,11 +77,25 @@ export default function Navbar() {
     useEffect(() => {
         if (!mobileOpen) return;
         lockScroll(true);
-        const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+        const opener = openerRef.current;
+        // move focus into the menu once it has painted
+        const focusT = setTimeout(() => menuRef.current?.querySelector('button, a')?.focus(), 80);
+        const onKey = (e) => {
+            if (e.key === 'Escape') { setMobileOpen(false); return; }
+            if (e.key !== 'Tab' || !menuRef.current) return;
+            // keep Tab inside the dialog
+            const items = [...menuRef.current.querySelectorAll('a[href], button:not([disabled])')];
+            if (!items.length) return;
+            const first = items[0], last = items[items.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        };
         const onResize = () => { if (window.innerWidth >= 768) setMobileOpen(false); };
         window.addEventListener('keydown', onKey);
         window.addEventListener('resize', onResize);
         return () => {
+            clearTimeout(focusT);
+            opener?.focus({ preventScroll: true });
             lockScroll(false);
             window.removeEventListener('keydown', onKey);
             window.removeEventListener('resize', onResize);
@@ -137,8 +153,8 @@ export default function Navbar() {
                     boxShadow: scrolled ? '0 8px 32px rgba(0,0,0,0.5)' : '0 4px 20px rgba(0,0,0,0.12)',
                     transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
                 }}>
-                    <button type="button" onClick={scrollToTop} className="text-white text-[11px] font-black tracking-[0.28em] uppercase select-none">Kapil Dev</button>
-                    <motion.button whileTap={{ scale: 0.88 }} onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="mobile-menu"
+                    <button type="button" onClick={scrollToTop} className="py-2.5 text-white text-[11px] font-black tracking-[0.28em] uppercase select-none">Kapil Dev</button>
+                    <motion.button ref={openerRef} whileTap={{ scale: 0.88 }} onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="mobile-menu"
                         className="w-10 h-10 rounded-full flex items-center justify-center"
                         style={{ background: 'rgba(255,255,255,0.09)', border: '1px solid rgba(255,255,255,0.14)', cursor: 'pointer' }}>
                         <Menu size={17} color="#fff" strokeWidth={2.5} />
@@ -157,6 +173,7 @@ export default function Navbar() {
                         animate={{ clipPath: 'inset(0 0 0% 0)' }}
                         exit={{ clipPath: 'inset(0 0 100% 0)' }}
                         transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+                        ref={menuRef}
                         id="mobile-menu"
                         role="dialog"
                         aria-modal="true"

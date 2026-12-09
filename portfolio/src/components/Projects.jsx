@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, memo } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState, memo } from 'react';
+import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { ScrambleText } from './ui/ScrambleText';
 import { Highlighter } from "@/components/ui/highlighter";
-import { ArrowUpRight, Github, Code2, Plus } from 'lucide-react';
+import { ArrowUpRight, Github, Plus } from 'lucide-react';
 import { scrollToId } from '../lib/scroll';
 import { Link } from 'react-router-dom';
 import { caseStudySlugFor } from '../data/caseStudies';
@@ -151,9 +151,9 @@ const ProjectCard = memo(({ project, index }) => {
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 flex-1 min-w-0">
             <div className="flex items-center gap-3" aria-hidden="true">
-              <span className="text-black/35 text-[10px] font-black uppercase tracking-[0.3em]">{formattedIndex}</span>
+              <span className="text-black/60 text-[10px] font-black uppercase tracking-[0.3em]">{formattedIndex}</span>
               <div className="h-[1px] w-8 bg-black/10" />
-              <span className="text-black/35 text-[10px] font-black uppercase tracking-[0.3em]">Project</span>
+              <span className="text-black/60 text-[10px] font-black uppercase tracking-[0.3em]">Project</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black text-black tracking-tightest group-hover:text-black/70 transition-colors duration-300 leading-tight break-words">
               {project.title}
@@ -180,7 +180,7 @@ const ProjectCard = memo(({ project, index }) => {
           {project.tags.slice(0, 3).map((tag) => (
             <li
               key={tag}
-              className="text-[10px] font-black text-black/45 uppercase tracking-widest transition-colors group-hover:text-black/70 flex items-center gap-2"
+              className="text-[10px] font-black text-black/60 uppercase tracking-widest transition-colors group-hover:text-black flex items-center gap-2"
             >
               <span className="w-1 h-1 rounded-full bg-current" aria-hidden="true" />
               {tag}
@@ -191,7 +191,7 @@ const ProjectCard = memo(({ project, index }) => {
         {caseStudySlugFor(project.title) && (
           <Link
             to={`/work/${caseStudySlugFor(project.title)}`}
-            className="group/cs mt-3 inline-flex w-fit items-center gap-2 text-sm font-bold text-black border-b-2 border-black/15 pb-0.5 hover:border-black transition-colors"
+            className="group/cs mt-2 inline-flex w-fit items-center gap-2 py-1.5 text-sm font-bold text-black underline decoration-2 decoration-black/15 underline-offset-[6px] hover:decoration-black transition-colors"
           >
             Read case study
             <ArrowUpRight size={15} strokeWidth={2.5} className="transition-transform group-hover/cs:translate-x-0.5 group-hover/cs:-translate-y-0.5" aria-hidden="true" />
@@ -202,6 +202,74 @@ const ProjectCard = memo(({ project, index }) => {
   );
 });
 ProjectCard.displayName = 'ProjectCard';
+
+
+// ---- Desktop: featured projects scroll sideways while the section is pinned ----
+function useMediaQuery(query) {
+  const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setMatch(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, [query]);
+  return match;
+}
+
+function FeaturedRail({ projects }) {
+  const wrapRef = useRef(null);
+  const trackRef = useRef(null);
+  const [distance, setDistance] = useState(0);
+  const [current, setCurrent] = useState(0);
+
+  // how far the track has to travel = its width minus the viewport width
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const measure = () => setDistance(Math.max(0, track.scrollWidth - window.innerWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(track);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end end'] });
+  const x = useTransform(scrollYProgress, (v) => -v * distance);
+  const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+  useMotionValueEvent(scrollYProgress, 'change', (v) =>
+    setCurrent(Math.min(projects.length - 1, Math.round(v * (projects.length - 1))))
+  );
+
+  return (
+    <div ref={wrapRef} className="relative" style={{ height: `calc(100vh + ${distance}px)` }}>
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        <div className="section-wrap mb-6 flex items-center justify-between font-mono text-xs text-black/50">
+          <span className="flex items-center gap-3">
+            Keep scrolling
+            <span className="relative block h-[3px] w-28 overflow-hidden bg-black/10" aria-hidden="true">
+              <motion.span className="absolute inset-y-0 left-0 bg-black" style={{ width: bar }} />
+            </span>
+          </span>
+          <span className="tabular-nums text-black">
+            {String(current + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+          </span>
+        </div>
+        <motion.div
+          ref={trackRef}
+          style={{ x }}
+          className="flex w-max gap-8 pl-[clamp(20px,5vw,64px)] pr-[clamp(20px,5vw,64px)] xl:pl-[max(64px,calc((100vw-1280px)/2+64px))]"
+        >
+          {projects.map((project, index) => (
+            <div key={project.repoUrl || project.title} className="w-[min(620px,44vw)] shrink-0">
+              <ProjectCard project={project} index={index} />
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  );
+}
 
 // The 3 featured projects shown by default (hardcoded, curated)
 const FEATURED = [
@@ -269,11 +337,13 @@ export default function Projects() {
 
   const allProjects = [...FEATURED, ...extraProjects];
   const displayedProjects = showAll ? allProjects : FEATURED;
+  // Pinned sideways rail on laptops/desktops; phones and reduced motion keep the grid
+  const railEnabled = useMediaQuery('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
 
   return (
     <section
       id="projects"
-      className="relative w-full flex flex-col items-center bg-white overflow-hidden py-20 md:py-32"
+      className="relative w-full flex flex-col items-center bg-white overflow-x-clip py-20 md:py-32"
     >
       <div className="relative z-10 w-full section-wrap">
         {/* Header */}
@@ -285,7 +355,7 @@ export default function Projects() {
             className="flex items-center gap-4 mb-6 md:mb-10"
           >
             <div className="w-8 md:w-12 h-[1px] bg-black/10" />
-            <span className="text-black/45 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] md:tracking-[0.5em]">
+            <span className="text-black/60 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] md:tracking-[0.5em]">
               Selected_Works
             </span>
           </motion.div>
@@ -304,19 +374,37 @@ export default function Projects() {
           </motion.h2>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
-          {displayedProjects.map((project, index) => (
-            <ProjectCard key={project.repoUrl || project.title} project={project} index={index} />
-          ))}
+        {/* Grid (phones/tablets: everything; desktop: only the archive below the rail) */}
+        {!railEnabled && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 gap-y-14 md:gap-y-20">
+            {displayedProjects.map((project, index) => (
+              <ProjectCard key={project.repoUrl || project.title} project={project} index={index} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {railEnabled && (
+        <div className="w-full">
+          <FeaturedRail projects={FEATURED} />
+          {showAll && extraProjects.length > 0 && (
+            <div className="section-wrap mt-20 grid grid-cols-3 gap-x-8 gap-y-20">
+              {extraProjects.map((project, index) => (
+                <ProjectCard key={project.repoUrl || project.title} project={project} index={FEATURED.length + index} />
+              ))}
+            </div>
+          )}
         </div>
+      )}
+
+      <div className="relative z-10 w-full section-wrap">
 
         {/* Show More */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="mt-16 md:mt-24 flex flex-col items-center"
+          className="mt-14 md:mt-20 flex flex-col items-center"
         >
           {extraProjects.length > 0 && (
             <button
@@ -326,23 +414,13 @@ export default function Projects() {
                 if (showAll) scrollToId('projects');
                 setShowAll(!showAll);
               }}
-              className="group flex flex-col items-center gap-6 md:gap-8"
+              className="group inline-flex items-center gap-3 rounded-full border-2 border-black px-6 py-3.5 text-sm md:text-base font-bold text-black transition-all duration-300 hover:bg-black hover:text-white hover:shadow-[4px_4px_0_#818cf8] hover:-translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
             >
-              <div aria-hidden="true" className="w-[1px] h-16 md:h-24 bg-gradient-to-b from-transparent via-black/10 to-transparent" />
-              <span className="text-black/55 group-hover:text-black font-black text-[10px] tracking-[0.35em] md:tracking-[0.5em] uppercase transition-all duration-500">
-                {showAll ? 'Collapse Gallery' : `Explore full archive (${extraProjects.length})`}
-              </span>
-              <div className="p-5 md:p-6 rounded-full border border-black/10 group-hover:border-black/20 group-hover:bg-black/5 transition-all duration-700">
-                <Plus size={24} aria-hidden="true" className={`text-black/40 group-hover:text-black transition-all transform duration-700 ${showAll ? 'rotate-45' : 'group-hover:rotate-90'}`} />
-              </div>
+              {showAll ? 'Show fewer projects' : `View ${extraProjects.length} more projects`}
+              <Plus size={18} aria-hidden="true" className={`transition-transform duration-500 ${showAll ? 'rotate-45' : 'group-hover:rotate-90'}`} />
             </button>
           )}
-
-          <div aria-hidden="true" className="mt-20 md:mt-32 flex items-center justify-center gap-3 md:gap-10 text-black/[0.05] select-none w-full overflow-hidden">
-            <Code2 className="hidden sm:block shrink-0 w-4 h-4 md:w-6 md:h-6" />
-            <span className="text-[clamp(1.1rem,5.2vw,5rem)] font-black uppercase tracking-tightest whitespace-nowrap leading-none">Technical_Excellence</span>
-            <Code2 className="hidden sm:block shrink-0 w-4 h-4 md:w-6 md:h-6" />
-          </div>
+          <div aria-hidden="true" className="h-16 md:h-24" />
         </motion.div>
       </div>
     </section>

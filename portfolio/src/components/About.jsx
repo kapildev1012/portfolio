@@ -108,7 +108,7 @@ export default function About() {
                     </motion.div>
 
                     <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-extrabold text-white tracking-tighter leading-[1.05] mb-5 md:mb-8">
-                        Get to know <span style={GRAD}>Me</span>
+                        Get to know <span style={GRAD}>me</span>
                     </motion.h2>
 
                     <motion.p variants={fadeUp} className="text-white/60 text-base md:text-lg lg:text-xl font-medium max-w-2xl leading-relaxed">

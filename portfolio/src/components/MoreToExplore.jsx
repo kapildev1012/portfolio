@@ -75,7 +75,7 @@ export default function MoreToExplore() {
       <div className="section-wrap">
         <div className="flex items-center gap-4 mb-8 md:mb-12">
           <div className="h-[1px] w-12 bg-black/20" aria-hidden="true" />
-          <h2 className="text-black/45 text-[10px] md:text-xs font-black uppercase tracking-[0.6em]">More to explore</h2>
+          <h2 className="text-black/60 text-[10px] md:text-xs font-black uppercase tracking-[0.6em]">More to explore</h2>
         </div>
         <div className="grid gap-12 md:gap-8 md:grid-cols-2">
           <Card
