@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { scrollToTop } from "../lib/scroll";
 import { useDockVisible } from "../hooks/useDockVisible";
+import { useBackdropTone } from "../hooks/useBackdropTone";
 import { Dock, DockIcon } from "./ui/dock";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./ui/tooltip";
 import { Separator } from "@radix-ui/react-separator";
@@ -38,8 +39,26 @@ const SOCIALS = [
     { name: 'Email', url: 'mailto:kapil16072004@gmail.com', icon: ICONS.Mail }
 ];
 
+// The bar is solid black over light sections and flips to white over dark
+// ones, so it always stands out from whatever is behind it.
+const TONES = {
+    // page behind is light -> black bar
+    light: {
+        bar: "bg-black border-white/15 text-white shadow-[0_14px_40px_-10px_rgba(0,0,0,0.55)]",
+        icon: "text-white/75 hover:text-white hover:bg-white/15 focus-visible:ring-indigo-400",
+        divider: "bg-white/20",
+    },
+    // page behind is dark -> white bar
+    dark: {
+        bar: "bg-white border-black/10 text-black shadow-[0_14px_40px_-10px_rgba(0,0,0,0.8)]",
+        icon: "text-black/70 hover:text-black hover:bg-black/10 focus-visible:ring-indigo-600",
+        divider: "bg-black/15",
+    },
+};
+
 export default function SocialMagnet() {
     const visible = useDockVisible();
+    const tone = TONES[useBackdropTone()];
     const handleHomeClick = (e) => {
         e.preventDefault();
         scrollToTop();
@@ -48,6 +67,8 @@ export default function SocialMagnet() {
     return (
         <motion.nav
             aria-label="Social links"
+            data-backdrop-ignore
+            data-tone={tone === TONES.light ? "black" : "white"}
             initial={{ y: 100, x: "-50%", opacity: 0 }}
             animate={visible ? { y: 0, x: "-50%", opacity: 1 } : { y: 120, x: "-50%", opacity: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 26, delay: visible ? 0.15 : 0 }}
@@ -56,7 +77,7 @@ export default function SocialMagnet() {
             aria-hidden={visible ? undefined : true}
         >
             <TooltipProvider>
-                <Dock className="bg-neutral-950/85 backdrop-blur-md border border-white/10 text-white/80 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)] rounded-full px-2.5 md:px-3 py-1.5 h-auto flex items-center gap-1 md:gap-1.5">
+                <Dock className={cn("border rounded-full px-2.5 md:px-3 py-1.5 h-auto flex items-center gap-1 md:gap-1.5 transition-[background-color,border-color,color,box-shadow] duration-500 ease-out", tone.bar)}>
                     <DockIcon>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -68,7 +89,8 @@ export default function SocialMagnet() {
                                     aria-label="Home"
                                     className={cn(
                                         buttonVariants({ variant: "ghost", size: "icon" }),
-                                        "size-11 md:size-11 rounded-full text-white/80 hover:text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400 transition-colors"
+                                        "size-11 md:size-11 rounded-full focus-visible:ring-2 transition-colors duration-500",
+                                        tone.icon
                                     )}
                                 >
                                     <HomeIcon className="size-5" aria-hidden="true" />
@@ -79,7 +101,7 @@ export default function SocialMagnet() {
                             </TooltipContent>
                         </Tooltip>
                     </DockIcon>
-                    <Separator orientation="vertical" className="h-5 w-px bg-white/15" />
+                    <Separator orientation="vertical" className={cn("h-5 w-px transition-colors duration-500", tone.divider)} />
                     {SOCIALS.map((social, idx) => (
                         <DockIcon key={social.name}>
                             <Tooltip>
@@ -95,7 +117,8 @@ export default function SocialMagnet() {
                                         aria-label={social.name}
                                         className={cn(
                                             buttonVariants({ variant: "ghost", size: "icon" }),
-                                            "size-11 md:size-11 rounded-full text-white/80 hover:text-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400 transition-colors"
+                                            "size-11 md:size-11 rounded-full focus-visible:ring-2 transition-colors duration-500",
+                                        tone.icon
                                         )}
                                     >
                                         <social.icon className="size-5" aria-hidden="true" />
