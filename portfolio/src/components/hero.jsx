@@ -24,6 +24,48 @@ function HeroBackdrop() {
   );
 }
 
+// Phones report 2–3× pixel density, which makes the GPU shade up to 9× the
+// pixels, so cap the 3D resolution (the robot still looks sharp).
+//
+// The Spline runtime only reallocates its buffers when the *size* changes, so
+// changing the pixel ratio alone leaves it drawing into a smaller corner of
+// the canvas — the robot ended up in a box at the bottom-left of the hero on
+// every high-density screen. Forcing a resize after the change fixes that, and
+// the check below puts everything back if the result is not edge to edge.
+// Resolves once the runtime has measured the canvas (or after ~2 s).
+function capPixelRatio(app, cap, done) {
+  const canvas = app?.canvas;
+  const measured = () =>
+    canvas && canvas.clientWidth > 0 &&
+    (app._viewportWidth == null || Math.abs(app._viewportWidth - canvas.clientWidth) < 2);
+
+  let tries = 0;
+  const attempt = () => {
+    if (!measured() && tries++ < 20) { setTimeout(attempt, 100); return; }
+    if (measured()) apply();
+    done();
+  };
+
+  const apply = () => {
+    const dpr = window.devicePixelRatio || 1;
+    const target = Math.min(dpr, cap);
+    const renderer = app._renderer;
+    if (target >= dpr || typeof renderer?.setPixelRatio !== 'function' || typeof app._resize !== 'function') return;
+    const restore = () => { renderer.setPixelRatio(dpr); app._resize(true); };
+    try {
+      renderer.setPixelRatio(target);
+      app._resize(true);
+      if (Math.abs(canvas.width - canvas.clientWidth * target) > 2) restore();
+      app.requestRender?.();
+    } catch {
+      try { restore(); } catch { /* internal API changed — keep Spline's default */ }
+    }
+  };
+
+  // The canvas is display:none until React re-renders after onLoad.
+  requestAnimationFrame(() => requestAnimationFrame(attempt));
+}
+
 export default function Hero({ ready = true }) {
   const [sceneLoaded, setSceneLoaded] = useState(false);
   const sectionRef = useRef(null);
@@ -60,16 +102,10 @@ export default function Hero({ ready = true }) {
 
   const handleLoad = (app) => {
     appRef.current = app;
-    // Phones report 2–3× pixel density, which makes the GPU shade up to 9×
-    // the pixels. Cap the canvas resolution; the robot still looks sharp.
-    try {
-      const cap = interactive ? 1.5 : 1.25;
-      const ratio = Math.min(window.devicePixelRatio || 1, cap);
-      app._renderer?.setPixelRatio?.(ratio);
-      app.requestRender?.();
-    } catch { /* internal API changed — keep Spline's default */ }
-    setSceneLoaded(true);
-    sectionRef.current?.__syncSpline?.();
+    capPixelRatio(app, interactive ? 1.5 : 1.25, () => {
+      setSceneLoaded(true);
+      sectionRef.current?.__syncSpline?.();
+    });
   };
   // On phones/tablets the canvas would swallow touch-drag, trapping users in
   // the hero. Let touches pass through so the page scrolls normally.
